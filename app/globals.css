@@ -1,0 +1,25 @@
+@import "tailwindcss";
+
+@theme {
+  --color-page: #f3f6f7;
+  --color-surface: #ffffff;
+  --color-ink: #15222b;
+  --color-muted: #5b6b76;
+  --color-line: #d6dfe4;
+  --color-brand: #0e5a66;
+  --color-accent: #f2a33a;
+
+  --font-sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+body {
+  background-color: var(--color-page);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+/* Visible mango focus ring for keyboard and touch navigation */
+:where(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
