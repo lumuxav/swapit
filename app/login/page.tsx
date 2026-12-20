@@ -3,7 +3,9 @@
 import { Suspense, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { getSupabaseClient } from "@/lib/supabase";
+import { getNeonClient } from "@/lib/neon";
+import { syncPendingProfile } from "@/lib/profile";
+import type { AuthUser } from "@/lib/types";
 
 function LoginForm() {
   const router = useRouter();
@@ -22,39 +24,61 @@ function LoginForm() {
     event.preventDefault();
     setError(null);
 
-    const supabase = getSupabaseClient();
-    if (!supabase) {
+    const client = getNeonClient();
+    if (!client) {
       setError(
-        "Supabase is not set up yet. Add your environment variables first."
+        "Database is not set up yet. Add NEXT_PUBLIC_NEON_AUTH_URL and NEXT_PUBLIC_NEON_DATA_API_URL first."
       );
       return;
     }
 
     setSubmitting(true);
 
-    const { error: signInError } = await supabase.auth.signInWithPassword({
-      email: email.trim(),
-      password,
-    });
+    try {
+      const { data, error: signInError } = await client.auth.signInWithPassword(
+        {
+          email: email.trim(),
+          password,
+        }
+      );
 
-    setSubmitting(false);
-
-    if (signInError) {
-      const msg = signInError.message.toLowerCase();
-      if (msg.includes("email not confirmed")) {
-        setError(
-          "Please confirm your email first. Check your inbox for the link we sent."
-        );
-      } else if (msg.includes("invalid login credentials")) {
-        setError("Wrong email or password. Try again.");
-      } else {
-        setError(signInError.message || "Could not log in. Please try again.");
+      if (signInError) {
+        const msg = signInError.message.toLowerCase();
+        if (
+          msg.includes("email not confirmed") ||
+          msg.includes("email_not_confirmed") ||
+          msg.includes("not verified")
+        ) {
+          setError(
+            "Please confirm your email first. Check your inbox for the message we sent."
+          );
+        } else if (
+          msg.includes("invalid login credentials") ||
+          msg.includes("invalid_credentials") ||
+          msg.includes("invalid email or password")
+        ) {
+          setError("Wrong email or password. Try again.");
+        } else {
+          setError(
+            signInError.message || "Could not log in. Please try again."
+          );
+        }
+        return;
       }
-      return;
-    }
 
-    router.push(safeNext);
-    router.refresh();
+      if (data.user) {
+        await syncPendingProfile(client, data.user as AuthUser);
+      }
+
+      router.push(safeNext);
+      router.refresh();
+    } catch {
+      setError(
+        "Could not reach the server. Check your connection and try again."
+      );
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (

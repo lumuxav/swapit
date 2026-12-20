@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { getSupabaseClient } from "@/lib/supabase";
+import { getNeonClient } from "@/lib/neon";
 import type { OpenItem } from "@/lib/types";
 import { ItemCard } from "./ItemCard";
 
@@ -13,10 +13,10 @@ export function ItemFeed() {
   const [error, setError] = useState<string | null>(null);
 
   const loadItems = useCallback(async () => {
-    const supabase = getSupabaseClient();
-    if (!supabase) {
+    const client = getNeonClient();
+    if (!client) {
       setError(
-        "Supabase is not set up yet. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY to your environment."
+        "Database is not set up yet. Add NEXT_PUBLIC_NEON_AUTH_URL and NEXT_PUBLIC_NEON_DATA_API_URL to your environment."
       );
       setLoading(false);
       return;
@@ -25,23 +25,37 @@ export function ItemFeed() {
     setLoading(true);
     setError(null);
 
-    const { data, error: fetchError } = await supabase
-      .from("items")
-      .select(
-        "id, title, description, condition, est_value_ugx, wants, area, status, created_at"
-      )
-      .eq("status", "open")
-      .order("created_at", { ascending: false })
-      .limit(50);
+    try {
+      const { data, error: fetchError } = await client
+        .from("items")
+        .select(
+          "id, title, description, condition, est_value_ugx, wants, area, status, created_at"
+        )
+        .eq("status", "open")
+        .order("created_at", { ascending: false })
+        .limit(50);
 
-    if (fetchError) {
-      setError("Could not load items right now. Please try again.");
+      if (fetchError) {
+        const msg = fetchError.message.toLowerCase();
+        if (msg.includes("permission denied") || msg.includes("401")) {
+          setError(
+            "Items cannot be read yet. Run migrations/001_phase1_neon.sql in Neon to grant read access."
+          );
+        } else {
+          setError("Could not load items right now. Please try again.");
+        }
+        setItems([]);
+      } else {
+        setItems((data as OpenItem[]) ?? []);
+      }
+    } catch {
+      setError(
+        "Could not reach the server. Check your internet connection and try again."
+      );
       setItems([]);
-    } else {
-      setItems((data as OpenItem[]) ?? []);
+    } finally {
+      setLoading(false);
     }
-
-    setLoading(false);
   }, []);
 
   useEffect(() => {

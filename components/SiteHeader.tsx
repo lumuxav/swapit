@@ -3,36 +3,47 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import type { User } from "@supabase/supabase-js";
-import { getSupabaseClient } from "@/lib/supabase";
+import { getNeonClient } from "@/lib/neon";
+import { getUserDisplayName } from "@/lib/profile";
+import type { AuthUser } from "@/lib/types";
 
 export function SiteHeader() {
   const router = useRouter();
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<AuthUser | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
 
   useEffect(() => {
-    const supabase = getSupabaseClient();
-    if (!supabase) {
+    const client = getNeonClient();
+    if (!client) {
       setAuthReady(true);
       return;
     }
 
     let active = true;
 
-    supabase.auth.getSession().then(({ data }) => {
-      if (active) {
-        setUser(data.session?.user ?? null);
-        setAuthReady(true);
-      }
-    });
+    client.auth
+      .getSession()
+      .then(({ data }) => {
+        if (active) {
+          setUser((data.session?.user as AuthUser | undefined) ?? null);
+          setAuthReady(true);
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setUser(null);
+          setAuthReady(true);
+        }
+      });
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null);
-      setAuthReady(true);
+    } = client.auth.onAuthStateChange((_event, session) => {
+      if (active) {
+        setUser((session?.user as AuthUser | undefined) ?? null);
+        setAuthReady(true);
+      }
     });
 
     return () => {
@@ -42,21 +53,21 @@ export function SiteHeader() {
   }, []);
 
   async function handleLogout() {
-    const supabase = getSupabaseClient();
-    if (!supabase) return;
+    const client = getNeonClient();
+    if (!client) return;
 
     setLoggingOut(true);
-    await supabase.auth.signOut();
-    setLoggingOut(false);
-    router.push("/");
-    router.refresh();
+    try {
+      await client.auth.signOut();
+    } finally {
+      setLoggingOut(false);
+      router.push("/");
+      router.refresh();
+    }
   }
 
-  const displayName =
-    typeof user?.user_metadata?.display_name === "string" &&
-    user.user_metadata.display_name.trim()
-      ? user.user_metadata.display_name.trim().split(" ")[0]
-      : null;
+  const fullName = getUserDisplayName(user);
+  const firstName = fullName ? fullName.split(" ")[0] : null;
 
   return (
     <header className="sticky top-0 z-10 border-b border-line bg-surface">
@@ -99,9 +110,9 @@ export function SiteHeader() {
             <span className="inline-block min-h-[44px] w-16" aria-hidden="true" />
           ) : user ? (
             <>
-              {displayName && (
+              {firstName && (
                 <span className="hidden px-2 text-sm text-muted sm:inline">
-                  Hi, {displayName}
+                  Hi, {firstName}
                 </span>
               )}
               <button

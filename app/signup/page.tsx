@@ -3,7 +3,8 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { getSupabaseClient } from "@/lib/supabase";
+import { getNeonClient } from "@/lib/neon";
+import { clearPendingProfile, savePendingProfile } from "@/lib/profile";
 import { SUGGESTED_AREAS } from "@/lib/types";
 
 // TODO(legal): Phase 6 adds required 18+ and Uganda Data Protection and Privacy Act, 2019
@@ -24,10 +25,10 @@ export default function SignUpPage() {
     event.preventDefault();
     setError(null);
 
-    const supabase = getSupabaseClient();
-    if (!supabase) {
+    const client = getNeonClient();
+    if (!client) {
       setError(
-        "Supabase is not set up yet. Add your environment variables first."
+        "Database is not set up yet. Add NEXT_PUBLIC_NEON_AUTH_URL and NEXT_PUBLIC_NEON_DATA_API_URL first."
       );
       return;
     }
@@ -49,39 +50,74 @@ export default function SignUpPage() {
 
     setSubmitting(true);
 
-    // Trigger on_auth_user_created reads exact metadata keys: display_name, phone, area.
-    const { data, error: signUpError } = await supabase.auth.signUp({
-      email: trimmedEmail,
-      password,
-      options: {
-        data: {
-          display_name: trimmedName,
-          phone: trimmedPhone,
-          area: trimmedArea,
+    try {
+      // Save non-secret profile fields temporarily so email-confirmed accounts
+      // can finish creating their public.profiles row on first login.
+      savePendingProfile({
+        email: trimmedEmail,
+        display_name: trimmedName,
+        phone: trimmedPhone,
+        area: trimmedArea,
+      });
+
+      const { data, error: signUpError } = await client.auth.signUp({
+        email: trimmedEmail,
+        password,
+        options: {
+          data: {
+            name: trimmedName,
+          },
         },
-      },
-    });
+      });
 
-    setSubmitting(false);
-
-    if (signUpError) {
-      const msg = signUpError.message.toLowerCase();
-      if (msg.includes("already registered") || msg.includes("already exists")) {
-        setError("That email already has an account. Try logging in instead.");
-      } else {
-        setError(signUpError.message || "Could not create your account.");
+      if (signUpError) {
+        clearPendingProfile();
+        const msg = signUpError.message.toLowerCase();
+        if (
+          msg.includes("already registered") ||
+          msg.includes("already exists") ||
+          msg.includes("user_already_exists")
+        ) {
+          setError("That email already has an account. Try logging in instead.");
+        } else {
+          setError(signUpError.message || "Could not create your account.");
+        }
+        return;
       }
-      return;
-    }
 
-    // If email confirmation is turned on in Supabase, session is null until link is clicked.
-    if (data.user && !data.session) {
-      setNeedsConfirmation(true);
-      return;
-    }
+      // If email confirmation is turned on in Neon Auth, session is null until verified.
+      if (data.user && !data.session) {
+        setNeedsConfirmation(true);
+        return;
+      }
 
-    router.push("/");
-    router.refresh();
+      // When signed in immediately, write the profile row into public.profiles right away.
+      if (data.user && data.session) {
+        const { error: profileError } = await client.from("profiles").upsert(
+          {
+            id: data.user.id,
+            display_name: trimmedName,
+            phone: trimmedPhone,
+            area: trimmedArea,
+          },
+          { onConflict: "id" }
+        );
+
+        if (!profileError) {
+          clearPendingProfile();
+        }
+      }
+
+      router.push("/");
+      router.refresh();
+    } catch {
+      clearPendingProfile();
+      setError(
+        "Could not reach the server. Check your connection and try again."
+      );
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   if (needsConfirmation) {
@@ -89,12 +125,13 @@ export default function SignUpPage() {
       <div className="mx-auto max-w-md space-y-4 rounded-xl border border-line bg-surface p-6">
         <h1 className="text-xl font-bold text-brand">Check your email</h1>
         <p className="text-sm leading-relaxed text-ink">
-          Your account is created. We sent a confirmation link to{" "}
+          Your account is created. We sent a confirmation link or code to{" "}
           <strong>{email.trim()}</strong>.
         </p>
         <p className="text-sm leading-relaxed text-muted">
-          Open that email, tap the link to confirm your account, and then log
-          in. Check your spam folder if you do not see it.
+          Confirm your email, then log in. Your phone and area will finish
+          saving when you log in on this device. Check spam if you do not see
+          the message.
         </p>
         <Link
           href="/login"

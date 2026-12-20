@@ -2,21 +2,23 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
-import type { User } from "@supabase/supabase-js";
-import { getSupabaseClient } from "@/lib/supabase";
+import { getNeonClient } from "@/lib/neon";
 import { formatUgx } from "@/lib/format";
+import { getUserDisplayName, syncPendingProfile } from "@/lib/profile";
 import {
   CONDITION_OPTIONS,
   SUGGESTED_AREAS,
+  type AuthUser,
   type ProfilePrefill,
 } from "@/lib/types";
 
 const MAX_VALUE_UGX = 2_000_000_000;
 
 export default function PostItemPage() {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<AuthUser | null>(null);
   const [checkingAuth, setCheckingAuth] = useState(true);
   const [configError, setConfigError] = useState<string | null>(null);
+  const [profileAreaLoaded, setProfileAreaLoaded] = useState(false);
 
   const [title, setTitle] = useState("");
   const [wants, setWants] = useState("");
@@ -30,10 +32,10 @@ export default function PostItemPage() {
   const [postedTitle, setPostedTitle] = useState<string | null>(null);
 
   useEffect(() => {
-    const supabase = getSupabaseClient();
-    if (!supabase) {
+    const client = getNeonClient();
+    if (!client) {
       setConfigError(
-        "Supabase is not set up yet. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY."
+        "Database is not set up yet. Add NEXT_PUBLIC_NEON_AUTH_URL and NEXT_PUBLIC_NEON_DATA_API_URL."
       );
       setCheckingAuth(false);
       return;
@@ -42,31 +44,47 @@ export default function PostItemPage() {
     let active = true;
 
     async function loadUserAndProfile() {
-      const sb = getSupabaseClient();
-      if (!sb) return;
+      const nc = getNeonClient();
+      if (!nc) return;
 
-      const {
-        data: { user: currentUser },
-      } = await sb.auth.getUser();
+      try {
+        const {
+          data: { user: rawUser },
+        } = await nc.auth.getUser();
 
-      if (!active) return;
+        if (!active) return;
 
-      setUser(currentUser);
+        const currentUser = (rawUser as AuthUser | undefined) ?? null;
+        setUser(currentUser);
 
-      // Prefill the area field from the logged-in user's own profile.
-      if (currentUser) {
-        const { data: profile } = await sb
-          .from("profiles")
-          .select("area")
-          .eq("id", currentUser.id)
-          .maybeSingle();
+        if (currentUser) {
+          // Retry saving any pending profile details from sign-up first.
+          await syncPendingProfile(nc, currentUser);
 
-        if (active && (profile as ProfilePrefill | null)?.area) {
-          setArea((profile as ProfilePrefill).area ?? "");
+          // Prefill the area field from the logged-in user's own profile.
+          const { data: profile } = await nc
+            .from("profiles")
+            .select("area")
+            .eq("id", currentUser.id)
+            .maybeSingle();
+
+          const savedArea = (profile as ProfilePrefill | null)?.area;
+          if (active && savedArea) {
+            setArea(savedArea);
+            setProfileAreaLoaded(true);
+          }
+        }
+      } catch {
+        if (active) {
+          setConfigError(
+            "Could not reach the server. Check your connection and refresh."
+          );
+        }
+      } finally {
+        if (active) {
+          setCheckingAuth(false);
         }
       }
-
-      setCheckingAuth(false);
     }
 
     loadUserAndProfile();
@@ -86,8 +104,8 @@ export default function PostItemPage() {
     event.preventDefault();
     setError(null);
 
-    const supabase = getSupabaseClient();
-    if (!supabase || !user) {
+    const client = getNeonClient();
+    if (!client || !user) {
       setError("Please log in first.");
       return;
     }
@@ -121,27 +139,47 @@ export default function PostItemPage() {
 
     setSubmitting(true);
 
-    const { error: insertError } = await supabase.from("items").insert({
-      owner_id: user.id,
-      title: trimmedTitle,
-      description: trimmedDescription || null,
-      condition,
-      est_value_ugx: parsedValue,
-      wants: trimmedWants,
-      area: trimmedArea,
-      status: "open",
-    });
+    try {
+      const { error: insertError } = await client.from("items").insert({
+        owner_id: user.id,
+        title: trimmedTitle,
+        description: trimmedDescription || null,
+        condition,
+        est_value_ugx: parsedValue,
+        wants: trimmedWants,
+        area: trimmedArea,
+        status: "open",
+      });
 
-    setSubmitting(false);
+      if (insertError) {
+        setError(
+          insertError.message || "Could not post your item. Please try again."
+        );
+        return;
+      }
 
-    if (insertError) {
+      // If the user's profile did not have an area saved yet (e.g. switched devices
+      // after confirming email), store it quietly so future posts prefill it.
+      if (!profileAreaLoaded) {
+        await client.from("profiles").upsert(
+          {
+            id: user.id,
+            display_name: getUserDisplayName(user),
+            area: trimmedArea,
+          },
+          { onConflict: "id" }
+        );
+        setProfileAreaLoaded(true);
+      }
+
+      setPostedTitle(trimmedTitle);
+    } catch {
       setError(
-        insertError.message || "Could not post your item. Please try again."
+        "Could not reach the server. Check your connection and try again."
       );
-      return;
+    } finally {
+      setSubmitting(false);
     }
-
-    setPostedTitle(trimmedTitle);
   }
 
   function handlePostAnother() {

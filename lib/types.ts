@@ -1,5 +1,19 @@
-// Types matching the existing public.items and public.profiles tables.
+// Types matching the Phase 1 public.items and public.profiles tables.
 // Note: owner_id and profile phone are never selected for the public feed.
+
+export interface AuthUser {
+  id: string;
+  email?: string | null;
+  name?: string | null;
+  user_metadata?: Record<string, unknown>;
+}
+
+export interface PendingProfile {
+  email: string;
+  display_name: string;
+  phone: string;
+  area: string;
+}
 
 export interface OpenItem {
   id: string;
