@@ -1,51 +1,83 @@
-import type { OpenItem } from "@/lib/types";
-import { formatPostedDate, formatUgx } from "@/lib/format";
-
-interface ItemCardProps {
-  item: OpenItem;
-}
-
-// Signature card: Has on the left, Wants on the right with a 4px mango left border.
-export function ItemCard({ item }: ItemCardProps) {
-  const postedLabel = formatPostedDate(item.created_at);
-
+"use client";
+import Link from "next/link";
+import { ArrowRightLeft, Heart, MapPin, PackageOpen } from "lucide-react";
+import { formatUgx, formatPostedDate } from "@/lib/format";
+import type { Listing } from "@/lib/types";
+import { useMarket } from "./Market";
+export function Sample({ index }: { index: number }) {
   return (
-    <article className="overflow-hidden rounded-xl border border-line bg-surface">
-      <div className="grid grid-cols-2">
-        <div className="p-3.5 pr-3">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
-            Has
-          </p>
-          <h2 className="mt-1 break-words text-sm font-semibold leading-snug text-ink sm:text-base">
-            {item.title}
-          </h2>
-          {item.description && (
-            <p className="mt-1 line-clamp-2 break-words text-xs leading-relaxed text-muted">
-              {item.description}
-            </p>
+    <span
+      aria-hidden
+      className="sample"
+      style={{
+        backgroundPosition:
+          (index % 3) * 50 + "% " + Math.floor(index / 3) * 50 + "%",
+      }}
+    />
+  );
+}
+export function Photo({ item }: { item: Listing }) {
+  const { demo } = useMarket();
+  const index = Number(item.id.slice(-3)) - 101;
+  if (item.photo?.startsWith("data:image/jpeg;base64,"))
+    return <img className="photo" src={item.photo} alt={item.title} />;
+  if (
+    demo &&
+    item.id.startsWith("00000000-0000-4000-8000-") &&
+    index >= 0 &&
+    index <= 8
+  )
+    return <Sample index={index} />;
+  return (
+    <div className="no-photo">
+      <PackageOpen size={38} />
+      {item.category}
+    </div>
+  );
+}
+export function Favourite({ id }: { id: string }) {
+  const { saved, save } = useMarket(),
+    on = saved.includes(id);
+  return (
+    <button
+      className={"fav " + (on ? "on" : "")}
+      aria-pressed={on}
+      aria-label={on ? "Remove from saved" : "Save listing"}
+      onClick={() => save(id)}
+    >
+      <Heart size={19} fill={on ? "currentColor" : "none"} />
+    </button>
+  );
+}
+export function ItemCard({ item }: { item: Listing }) {
+  return (
+    <article className="card">
+      <Link href={"/item/" + item.id}>
+        <div className="visual">
+          <Photo item={item} />
+          {item.condition && (
+            <span className="condition">{item.condition}</span>
           )}
         </div>
-
-        <div className="border-l-4 border-accent p-3.5 pl-3">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-brand">
-            Wants
-          </p>
-          <p className="mt-1 break-words text-sm font-medium leading-snug text-ink sm:text-base">
-            {item.wants?.trim() ? item.wants : "Open to offers"}
-          </p>
+        <div className="cardbody">
+          <h3>{item.title}</h3>
+          <span className="price">{formatUgx(item.est_value_ugx)}</span>
+          <div className="wants">
+            <ArrowRightLeft size={16} />
+            <span>
+              Wants <strong>{item.wants || "Offers"}</strong>
+            </span>
+          </div>
+          <div className="meta">
+            <span>
+              <MapPin size={14} />
+              {item.area || "Uganda"}
+            </span>
+            <span>{formatPostedDate(item.created_at)}</span>
+          </div>
         </div>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 border-t border-line bg-page/60 px-3.5 py-2 text-xs text-muted">
-        {item.area && <span>{item.area}</span>}
-        {item.area && item.condition && <span aria-hidden="true">·</span>}
-        {item.condition && <span>{item.condition}</span>}
-        {(item.area || item.condition) && <span aria-hidden="true">·</span>}
-        <span className="font-medium text-ink">
-          About {formatUgx(item.est_value_ugx)}
-        </span>
-        {postedLabel && <span className="ml-auto">{postedLabel}</span>}
-      </div>
+      </Link>
+      <Favourite id={item.id} />
     </article>
   );
 }

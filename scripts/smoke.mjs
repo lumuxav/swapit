@@ -1,0 +1,106 @@
+// Run against a fresh, isolated preview build. Never touches real member data.
+import { chromium } from "playwright-core";
+import assert from "node:assert/strict";
+const browser = await chromium.launch({
+  executablePath: process.env.CHROME_BIN,
+});
+const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+page.setDefaultTimeout(15000);
+const errors = [];
+page.on("pageerror", (err) => errors.push(err.message));
+page.on("dialog", (d) => d.accept());
+page.on("console", (msg) => {
+  if (msg.type() === "error") console.log(msg.text().slice(0, 160));
+});
+const button = (name) => page.getByRole("button", { name, exact: true });
+const link = (name) => page.getByRole("link", { name, exact: true });
+const see = async (text) =>
+  page.getByText(text, { exact: true }).first().waitFor();
+const change = async (label) => {
+  await page.getByLabel("Demo member").selectOption({ label });
+  await page.waitForURL("**/");
+  await page.locator(".card").first().waitFor();
+  await page.getByRole("navigation").getByText("My swaps").click();
+};
+try {
+  await page.goto("http://127.0.0.1:3100/");
+  await page.getByText(/Sample listings only/).waitFor({ timeout: 3000 });
+  await page.locator(".card").first().waitFor({ timeout: 30000 });
+  assert.equal(await page.locator(".card").count(), 9);
+  for (const width of [320, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 950 });
+    assert.ok(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+      "horizontal page overflow at " + width,
+    );
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await link("Amina").click();
+  await page.getByLabel("Public name").fill("Amina Demo");
+  await button("Save profile").click();
+  await see("Profile saved.");
+  await link("Explore").click();
+  await page.getByLabel("Filter by area").fill("Kira");
+  await see("Search results");
+  await page.locator(".card").first().waitFor();
+  assert.equal(await page.locator(".card").count(), 1);
+  await button("Reset").click();
+  await button("Computers").click();
+  await see("MacBook Air M1");
+  await button("Save listing").first().click();
+  await link("Saved").click();
+  await see("MacBook Air M1");
+  await page.getByText("MacBook Air M1", { exact: true }).first().click();
+  await page
+    .getByLabel("Suggested public meeting spot")
+    .fill("Acacia Mall entrance");
+  await button("Send proposal").click();
+  await see("Awaiting a reply");
+  console.log("Search category, saved item, detail and offer passed");
+  await change("Joel");
+  await button("Accept").click();
+  await see("Private messages");
+  await page.getByPlaceholder("Write a message").fill("Meet at noon?");
+  await button("Send message").click();
+  await see("Meet at noon?");
+  await button("Confirm handover").click();
+  await see("Waiting for Amina Demo to confirm the exchange.");
+  await change("Amina");
+  await see("Meet at noon?");
+  await button("Confirm handover").click();
+  await see("No active proposals");
+  await button("History").click();
+  await button("Rate 5 stars").click();
+  await see("You rated this swap 5/5.");
+  console.log("Reservation, chat, handover by both parties and rating passed");
+  await link("Post item").click();
+  await page.getByLabel("What do you have?").fill("Test radio");
+  await page.getByLabel("What do you want in return?").fill("A desk");
+  await page.locator("select[name=category]").selectOption("Electronics");
+  await page.locator("input[name=value]").fill("20,000");
+  await page.getByLabel("Listing photo").setInputFiles("public/examples.webp");
+  await button("Remove photo").waitFor();
+  await button("Publish listing").click();
+  await see("Test radio");
+  await link("Edit listing").click();
+  await page.getByLabel("What do you have?").fill("Radio with batteries");
+  assert.equal(await page.locator("input[name=value]").inputValue(), "20000");
+  await button("Save changes").click();
+  await see("Radio with batteries");
+  await link("Manage offers").click();
+  await page
+    .locator(".listing")
+    .filter({ hasText: "Radio with batteries" })
+    .getByText("Close")
+    .click();
+  await page.getByText("Radio with batteries").waitFor({ state: "detached" });
+  console.log("Photo compression, publishing, editing and closing passed");
+  assert.deepEqual(errors, []);
+} catch (e) {
+  console.log(errors, (await page.locator("body").innerText()).slice(0, 1100));
+  throw e;
+} finally {
+  await browser.close();
+}

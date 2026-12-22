@@ -1,415 +1,180 @@
 "use client";
-
-import { useEffect, useState, type FormEvent } from "react";
+import { useState } from "react";
+import { Area, Feedback, Private, useTask } from "@/components/Forms";
+import { useMarket } from "@/components/Market";
+import { categories, CONDITION_OPTIONS } from "@/lib/types";
+import { Camera } from "lucide-react";
+import { compress } from "@/lib/photo";
 import Link from "next/link";
-import { getNeonClient } from "@/lib/neon";
-import { formatUgx } from "@/lib/format";
-import { getUserDisplayName, syncPendingProfile } from "@/lib/profile";
-import {
-  CONDITION_OPTIONS,
-  SUGGESTED_AREAS,
-  type AuthUser,
-  type ProfilePrefill,
-} from "@/lib/types";
-
-const MAX_VALUE_UGX = 2_000_000_000;
-
-export default function PostItemPage() {
-  const [user, setUser] = useState<AuthUser | null>(null);
-  const [checkingAuth, setCheckingAuth] = useState(true);
-  const [configError, setConfigError] = useState<string | null>(null);
-  const [profileAreaLoaded, setProfileAreaLoaded] = useState(false);
-
-  const [title, setTitle] = useState("");
-  const [wants, setWants] = useState("");
-  const [description, setDescription] = useState("");
-  const [condition, setCondition] = useState<string>("Good");
-  const [rawValue, setRawValue] = useState("");
-  const [area, setArea] = useState("");
-
-  const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [postedTitle, setPostedTitle] = useState<string | null>(null);
-
-  useEffect(() => {
-    const client = getNeonClient();
-    if (!client) {
-      setConfigError(
-        "Database is not set up yet. Add NEXT_PUBLIC_NEON_AUTH_URL and NEXT_PUBLIC_NEON_DATA_API_URL."
-      );
-      setCheckingAuth(false);
-      return;
-    }
-
-    let active = true;
-
-    async function loadUserAndProfile() {
-      const nc = getNeonClient();
-      if (!nc) return;
-
-      try {
-        const {
-          data: { user: rawUser },
-        } = await nc.auth.getUser();
-
-        if (!active) return;
-
-        const currentUser = (rawUser as AuthUser | undefined) ?? null;
-        setUser(currentUser);
-
-        if (currentUser) {
-          // Retry saving any pending profile details from sign-up first.
-          await syncPendingProfile(nc, currentUser);
-
-          // Prefill the area field from the logged-in user's own profile.
-          const { data: profile } = await nc
-            .from("profiles")
-            .select("area")
-            .eq("id", currentUser.id)
-            .maybeSingle();
-
-          const savedArea = (profile as ProfilePrefill | null)?.area;
-          if (active && savedArea) {
-            setArea(savedArea);
-            setProfileAreaLoaded(true);
-          }
-        }
-      } catch {
-        if (active) {
-          setConfigError(
-            "Could not reach the server. Check your connection and refresh."
-          );
-        }
-      } finally {
-        if (active) {
-          setCheckingAuth(false);
-        }
-      }
-    }
-
-    loadUserAndProfile();
-
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  const digitsOnly = rawValue.replace(/[,\s]/g, "");
-  const parsedValue =
-    /^\d+$/.test(digitsOnly) && Number(digitsOnly) <= MAX_VALUE_UGX
-      ? Number(digitsOnly)
-      : null;
-
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setError(null);
-
-    const client = getNeonClient();
-    if (!client || !user) {
-      setError("Please log in first.");
-      return;
-    }
-
-    const trimmedTitle = title.trim();
-    const trimmedWants = wants.trim();
-    const trimmedDescription = description.trim();
-    const trimmedArea = area.trim();
-
-    if (!trimmedTitle) {
-      setError("Tell people what you have.");
-      return;
-    }
-
-    if (!trimmedWants) {
-      setError("Tell people what you want in return.");
-      return;
-    }
-
-    if (parsedValue === null) {
-      setError(
-        "Enter a whole number in UGX (for example 250000, up to 2,000,000,000)."
-      );
-      return;
-    }
-
-    if (!trimmedArea) {
-      setError("Enter your area.");
-      return;
-    }
-
-    setSubmitting(true);
-
-    try {
-      const { error: insertError } = await client.from("items").insert({
-        owner_id: user.id,
-        title: trimmedTitle,
-        description: trimmedDescription || null,
-        condition,
-        est_value_ugx: parsedValue,
-        wants: trimmedWants,
-        area: trimmedArea,
-        status: "open",
-      });
-
-      if (insertError) {
-        setError(
-          insertError.message || "Could not post your item. Please try again."
-        );
-        return;
-      }
-
-      // If the user's profile did not have an area saved yet (e.g. switched devices
-      // after confirming email), store it quietly so future posts prefill it.
-      if (!profileAreaLoaded) {
-        await client.from("profiles").upsert(
-          {
-            id: user.id,
-            display_name: getUserDisplayName(user),
-            area: trimmedArea,
-          },
-          { onConflict: "id" }
-        );
-        setProfileAreaLoaded(true);
-      }
-
-      setPostedTitle(trimmedTitle);
-    } catch {
-      setError(
-        "Could not reach the server. Check your connection and try again."
-      );
-    } finally {
-      setSubmitting(false);
-    }
-  }
-
-  function handlePostAnother() {
-    setTitle("");
-    setWants("");
-    setDescription("");
-    setCondition("Good");
-    setRawValue("");
-    setError(null);
-    setPostedTitle(null);
-  }
-
-  if (checkingAuth) {
-    return (
-      <div className="mx-auto max-w-md rounded-xl border border-line bg-surface p-6 text-center text-sm text-muted">
-        Checking your account...
-      </div>
-    );
-  }
-
-  if (configError) {
-    return (
-      <div
-        role="alert"
-        className="mx-auto max-w-md rounded-xl border border-accent bg-surface p-6 text-sm text-ink"
-      >
-        {configError}
-      </div>
-    );
-  }
-
-  if (!user) {
-    return (
-      <div className="mx-auto max-w-md space-y-4 rounded-xl border border-line bg-surface p-6 text-center">
-        <h1 className="text-xl font-bold text-ink">Log in to post an item</h1>
-        <p className="text-sm text-muted">
-          You need an account so people can swap with you safely.
-        </p>
-        <div className="flex flex-col gap-2.5 sm:flex-row">
-          <Link
-            href="/login?next=/post"
-            className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-lg bg-brand px-4 text-sm font-semibold text-white"
-          >
-            Log in
-          </Link>
-          <Link
-            href="/signup"
-            className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-lg border border-line bg-surface px-4 text-sm font-medium text-ink hover:bg-page"
-          >
-            Create account
-          </Link>
-        </div>
-      </div>
-    );
-  }
-
-  if (postedTitle) {
-    return (
-      <div className="mx-auto max-w-md space-y-4 rounded-xl border border-line bg-surface p-6">
-        <h1 className="text-xl font-bold text-brand">Item posted</h1>
-        <p className="text-sm leading-relaxed text-ink">
-          <strong>{postedTitle}</strong> is now live on the home feed for people
-          to see.
-        </p>
-        <div className="flex flex-col gap-2.5 sm:flex-row">
-          <Link
-            href="/"
-            className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-lg bg-brand px-4 text-sm font-semibold text-white"
-          >
-            View feed
-          </Link>
-          <button
-            type="button"
-            onClick={handlePostAnother}
-            className="min-h-[44px] flex-1 rounded-lg border border-line bg-surface px-4 text-sm font-medium text-ink hover:bg-page"
-          >
-            Post another
-          </button>
-        </div>
-      </div>
-    );
-  }
-
+import { useSearchParams, useRouter } from "next/navigation";
+export default function Post() {
+  const search = useSearchParams();
   return (
-    <div className="mx-auto max-w-md space-y-5">
-      <div className="space-y-1">
-        <h1 className="text-2xl font-bold tracking-tight text-ink">
-          Post an item
-        </h1>
-        <p className="text-sm text-muted">
-          Tell people what you have and what you want in return.
-        </p>
-      </div>
-
-      <form
-        onSubmit={handleSubmit}
-        className="space-y-4 rounded-xl border border-line bg-surface p-5"
-      >
-        {error && (
-          <div
-            role="alert"
-            className="rounded-lg border border-accent bg-page p-3 text-sm text-ink"
-          >
-            {error}
-          </div>
+    <Private profile>
+      <Editor key={search.toString()} />
+    </Private>
+  );
+}
+function Editor() {
+  const router = useRouter();
+  const { dashboard, request, refresh } = useMarket(),
+    { busy, error, run } = useTask();
+  const params = useSearchParams(),
+    id = params.get("edit"),
+    target = params.get("offer");
+  const item = dashboard.items.find((i) => i.id === id && i.status === "open");
+  const [photo, setPhoto] = useState<string | null>(item?.photo || null);
+  if (id && !item)
+    return (
+      <div className="empty">This listing is unavailable for editing.</div>
+    );
+  return (
+    <form
+      className="panel formPage stack"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const data = new FormData(e.currentTarget);
+        void run(async () => {
+          const value = String(data.get("value")).replace(/[,\s]/g, "");
+          if (
+            !/^\d+$/.test(value) ||
+            Number(value) < 1 ||
+            Number(value) > 2000000000
+          )
+            throw Error(
+              "Enter a positive whole number up to UGX 2,000,000,000.",
+            );
+          const result = await request<string>("sw_save_item", {
+            p_id: id,
+            p_title: data.get("title"),
+            p_wants: data.get("wants"),
+            p_area: data.get("area"),
+            p_description: data.get("description"),
+            p_category: data.get("category"),
+            p_condition: data.get("condition"),
+            p_value: Number(value),
+            p_photo: photo,
+          });
+          await refresh();
+          router.replace(
+            "/item/" +
+              (target && /^[0-9a-f-]{36}$/i.test(target)
+                ? target + "?offer=" + result
+                : result),
+          );
+        });
+      }}
+    >
+      <h1>{id ? "Edit listing" : "Post an item"}</h1>
+      <p>
+        {id
+          ? "Saving changes cancels pending offers for this listing."
+          : "Describe what you have and what you’d like in return."}
+      </p>
+      <label className="upload">
+        {photo ? (
+          <img src={photo} alt="Listing preview" />
+        ) : (
+          <Camera size={30} />
         )}
-
-        <div className="space-y-1.5">
-          <label htmlFor="title" className="block text-sm font-medium text-ink">
-            What do you have?
-          </label>
-          <input
-            id="title"
-            type="text"
-            required
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="e.g. Infinix Hot 30 (128GB)"
-            className="min-h-[44px] w-full rounded-lg border border-line bg-surface px-3.5 text-sm text-ink"
-          />
-        </div>
-
-        <div className="space-y-1.5">
-          <label htmlFor="wants" className="block text-sm font-medium text-ink">
-            What do you want?
-          </label>
-          <input
-            id="wants"
-            type="text"
-            required
-            value={wants}
-            onChange={(e) => setWants(e.target.value)}
-            placeholder="e.g. Small fridge or microwave"
-            className="min-h-[44px] w-full rounded-lg border border-line border-l-4 border-l-accent bg-surface px-3.5 text-sm text-ink"
-          />
-        </div>
-
-        <div className="space-y-1.5">
-          <label
-            htmlFor="description"
-            className="block text-sm font-medium text-ink"
-          >
-            Short details <span className="text-muted">(optional)</span>
-          </label>
-          <textarea
-            id="description"
-            rows={3}
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            placeholder="Battery health, colour, missing parts, or age"
-            className="w-full rounded-lg border border-line bg-surface px-3.5 py-2.5 text-sm text-ink"
-          />
-        </div>
-
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div className="space-y-1.5">
-            <label
-              htmlFor="condition"
-              className="block text-sm font-medium text-ink"
-            >
-              Condition
-            </label>
-            <select
-              id="condition"
-              value={condition}
-              onChange={(e) => setCondition(e.target.value)}
-              className="min-h-[44px] w-full rounded-lg border border-line bg-surface px-3 text-sm text-ink"
-            >
-              {CONDITION_OPTIONS.map((option) => (
-                <option key={option} value={option}>
-                  {option}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="space-y-1.5">
-            <label
-              htmlFor="est-value"
-              className="block text-sm font-medium text-ink"
-            >
-              Rough value (UGX)
-            </label>
-            <input
-              id="est-value"
-              type="text"
-              inputMode="numeric"
-              required
-              value={rawValue}
-              onChange={(e) => setRawValue(e.target.value)}
-              placeholder="e.g. 350000"
-              className="min-h-[44px] w-full rounded-lg border border-line bg-surface px-3.5 text-sm text-ink"
-            />
-            {parsedValue !== null && (
-              <p className="text-xs text-muted">
-                Shown as: About {formatUgx(parsedValue)}
-              </p>
-            )}
-          </div>
-        </div>
-
-        <div className="space-y-1.5">
-          <label htmlFor="area" className="block text-sm font-medium text-ink">
-            Area
-          </label>
-          <input
-            id="area"
-            type="text"
-            required
-            list="post-areas"
-            value={area}
-            onChange={(e) => setArea(e.target.value)}
-            placeholder="e.g. Busega, Nakawa, Entebbe"
-            className="min-h-[44px] w-full rounded-lg border border-line bg-surface px-3.5 text-sm text-ink"
-          />
-          <datalist id="post-areas">
-            {SUGGESTED_AREAS.map((spot) => (
-              <option key={spot} value={spot} />
-            ))}
-          </datalist>
-        </div>
-
-        <button
-          type="submit"
-          disabled={submitting}
-          className="min-h-[44px] w-full rounded-lg bg-brand px-4 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-60"
-        >
-          {submitting ? "Posting..." : "Post item"}
+        <span>
+          {photo ? "Replace photo" : "Add a photo"} · JPG, PNG or WebP
+        </span>
+        <input
+          aria-label="Listing photo"
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          disabled={busy}
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            e.target.value = "";
+            if (file) void run(async () => setPhoto(await compress(file)));
+          }}
+        />
+      </label>
+      {photo && (
+        <button className="quiet" type="button" onClick={() => setPhoto(null)}>
+          Remove photo
         </button>
-      </form>
-    </div>
+      )}
+      <label>
+        What do you have?
+        <input
+          name="title"
+          defaultValue={item?.title}
+          placeholder="e.g. iPhone 12, 128 GB"
+          required
+          minLength={2}
+          maxLength={90}
+        />
+      </label>
+      <label>
+        What do you want in return?
+        <input
+          name="wants"
+          defaultValue={item?.wants || ""}
+          placeholder="e.g. A laptop or a camera"
+          required
+          minLength={2}
+          maxLength={100}
+        />
+      </label>
+      <div className="split">
+        <label>
+          Category
+          <select name="category" defaultValue={item?.category || ""} required>
+            <option disabled value="">
+              Choose category
+            </option>
+            {categories.map((c) => (
+              <option key={c}>{c}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Condition
+          <select name="condition" defaultValue={item?.condition || "Good"}>
+            {CONDITION_OPTIONS.map((c) => (
+              <option key={c}>{c}</option>
+            ))}
+          </select>
+        </label>
+      </div>
+      <div className="split">
+        <label>
+          Estimated value (UGX)
+          <input
+            inputMode="numeric"
+            name="value"
+            defaultValue={item?.est_value_ugx ?? ""}
+            placeholder="450,000"
+            maxLength={15}
+            required
+          />
+        </label>
+        <Area value={item?.area || dashboard.profile?.area} />
+      </div>
+      <label>
+        Description
+        <textarea
+          name="description"
+          rows={4}
+          placeholder="Share useful details and mention any faults."
+          maxLength={700}
+          defaultValue={item?.description || ""}
+        />
+      </label>
+      <p>
+        Keep phone numbers, home addresses and personal documents out of your
+        listing.
+      </p>
+      <Feedback error={error} />
+      <button className="btn" disabled={busy}>
+        {busy ? "Please wait…" : id ? "Save changes" : "Publish listing"}
+      </button>
+      <Link className="quiet" href={id ? "/swaps" : "/"}>
+        Cancel
+      </Link>
+    </form>
   );
 }

@@ -1,36 +1,3 @@
-// Types matching the Phase 1 public.items and public.profiles tables.
-// Note: owner_id and profile phone are never selected for the public feed.
-
-export interface AuthUser {
-  id: string;
-  email?: string | null;
-  name?: string | null;
-  user_metadata?: Record<string, unknown>;
-}
-
-export interface PendingProfile {
-  email: string;
-  display_name: string;
-  phone: string;
-  area: string;
-}
-
-export interface OpenItem {
-  id: string;
-  title: string;
-  description: string | null;
-  condition: string | null;
-  est_value_ugx: number | null;
-  wants: string | null;
-  area: string | null;
-  status: string;
-  created_at: string;
-}
-
-export interface ProfilePrefill {
-  area: string | null;
-}
-
 export const CONDITION_OPTIONS = [
   "New",
   "Like new",
@@ -59,3 +26,65 @@ export const SUGGESTED_AREAS = [
   "Jinja",
   "Mbarara",
 ] as const;
+
+export const categories = [
+  "Phones",
+  "Computers",
+  "Electronics",
+  "Fashion",
+  "Home",
+  "Sports",
+  "Other",
+];
+export type Listing = {
+  id: string;
+  title: string;
+  description: string | null;
+  condition: string | null;
+  est_value_ugx: number | null;
+  wants: string | null;
+  area: string | null;
+  status: string;
+  created_at: string;
+  category: string;
+  photo: string | null;
+  member?: string;
+  mine?: boolean;
+  rating?: number | null;
+};
+export type Profile = {
+  display_name: string;
+  area: string;
+  phone: string | null;
+  accepted_at: string | null;
+};
+export type Swap = {
+  id: string;
+  outgoing: boolean;
+  status: "pending" | "accepted" | "declined" | "cancelled" | "completed";
+  place: string;
+  note: string;
+  offered: string;
+  wanted: string;
+  name: string;
+  changed_at: string;
+  confirmed: boolean;
+  partnerConfirmed: boolean;
+  stars: number | null;
+  messages: { id: number; body: string; sent_at: string; mine: boolean }[];
+};
+export type Dashboard = {
+  profile: Profile | null;
+  items: Listing[];
+  swaps: Swap[];
+};
+export const blank: Dashboard = { profile: null, items: [], swaps: [] };
+export const browseArgs = {
+  p_term: "",
+  p_area: "",
+  p_category: "",
+  p_sort: "new",
+  p_offset: 0,
+  p_id: null,
+  p_ids: null,
+};
