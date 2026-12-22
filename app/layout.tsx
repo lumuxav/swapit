@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
+import "@fontsource-variable/plus-jakarta-sans";
 import "./globals.css";
+import { MarketProvider } from "@/components/Market";
 import { SiteHeader } from "@/components/SiteHeader";
-
+import Link from "next/link";
+export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "SwapIt — Swap goods in Uganda",
   description:
-    "Swap goods of similar value without money. Built for safe, face-to-face trades in Uganda.",
+    "Find people nearby to trade phones, fashion, furniture and more. Browse open swaps across Uganda.",
 };
-
 export default function RootLayout({
   children,
 }: {
@@ -15,19 +17,20 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className="flex min-h-screen flex-col bg-page font-sans text-ink antialiased">
-        <SiteHeader />
-
-        <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-5">
-          {children}
-        </main>
-
-        <footer className="border-t border-line bg-surface">
-          <div className="mx-auto max-w-2xl px-4 py-4 text-center text-xs text-muted">
-            SwapIt connects people and does not guarantee swaps. Inspect before
-            you swap.
-          </div>
-        </footer>
+      <body>
+        <MarketProvider demo={process.env.NEXT_PUBLIC_SWAPIT_DEMO === "1"}>
+          <SiteHeader />
+          <main className="wrap">{children}</main>
+          <footer>
+            <div className="wrap">
+              <span>
+                SwapIt Uganda · Meet in public and inspect both items before
+                trading.
+              </span>
+              <Link href="/privacy">Privacy & safety</Link>
+            </div>
+          </footer>
+        </MarketProvider>
       </body>
     </html>
   );

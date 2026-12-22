@@ -1,0 +1,101 @@
+"use client";
+import { useState } from "react";
+import { Area, Feedback, Private, useTask } from "@/components/Forms";
+import { useMarket } from "@/components/Market";
+import { nextPath, normalizePhone } from "@/lib/profile";
+import Link from "next/link";
+export default function Account() {
+  return (
+    <Private>
+      <Profile />
+    </Private>
+  );
+}
+function Profile() {
+  const {
+      dashboard: { profile },
+      user,
+      signOut,
+      request,
+      refresh,
+      demo,
+    } = useMarket(),
+    { error, busy, run } = useTask();
+  const [saved, setSaved] = useState(false);
+  return (
+    <form
+      className="panel narrow stack"
+      onChange={() => setSaved(false)}
+      onSubmit={(e) => {
+        e.preventDefault();
+        const data = new FormData(e.currentTarget);
+        void run(async () => {
+          const phone = normalizePhone(String(data.get("phone") ?? ""));
+          if (phone && !/^\+256\d{9}$/.test(phone))
+            throw Error("Enter a Ugandan phone number such as 07XX XXX XXX.");
+          await request("sw_publish_profile", {
+            p_name: data.get("name"),
+            p_area: data.get("area"),
+            p_phone: phone,
+            p_agreed: data.has("agree"),
+          });
+          await refresh();
+          setSaved(true);
+          const next = new URLSearchParams(location.search).get("next");
+          if (next) location.assign(nextPath(next));
+        });
+      }}
+    >
+      <h1>My profile</h1>
+      <p>
+        Your display name appears on listings. Only share your general area.
+      </p>
+      <label>
+        Public name
+        <input
+          name="name"
+          required
+          minLength={2}
+          maxLength={50}
+          defaultValue={profile?.display_name || user?.name}
+        />
+      </label>
+      <Area value={profile?.area} />
+      {!demo && (
+        <label>
+          Private phone (optional)
+          <input
+            name="phone"
+            type="tel"
+            autoComplete="tel"
+            defaultValue={profile?.phone || ""}
+            placeholder="07XX XXX XXX"
+          />
+        </label>
+      )}
+      <label className="check">
+        <input
+          type="checkbox"
+          name="agree"
+          defaultChecked={!!profile?.accepted_at}
+          required
+        />
+        <span>
+          I am at least 18 and agree to the{" "}
+          <Link href="/privacy">privacy and safety terms</Link>.
+        </span>
+      </label>
+      <Feedback error={error} />
+      {saved && <p role="status">Profile saved.</p>}
+      <button className="btn" disabled={busy}>
+        Save profile
+      </button>
+      <Link className="alt" href="/swaps">
+        Manage my listings and offers
+      </Link>
+      <button type="button" className="quiet" onClick={signOut}>
+        Log out
+      </button>
+    </form>
+  );
+}

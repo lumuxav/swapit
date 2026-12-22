@@ -1,178 +1,320 @@
 "use client";
-
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
+import {
+  Search,
+  MapPin,
+  ArrowRightLeft,
+  LayoutGrid,
+  Smartphone,
+  Laptop,
+  Headphones,
+  Shirt,
+  Armchair,
+  Bike,
+  Shapes,
+  ArrowUpDown,
+  RefreshCw,
+  X,
+  Heart,
+} from "lucide-react";
+import {
+  type Listing,
+  browseArgs,
+  categories,
+  SUGGESTED_AREAS,
+} from "@/lib/types";
+import { ItemCard, Sample } from "./ItemCard";
+import { message } from "@/lib/profile";
+import { useMarket } from "./Market";
 import Link from "next/link";
-import { getNeonClient } from "@/lib/neon";
-import type { OpenItem } from "@/lib/types";
-import { ItemCard } from "./ItemCard";
 
-export function ItemFeed() {
-  const [items, setItems] = useState<OpenItem[]>([]);
-  const [query, setQuery] = useState("");
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  const loadItems = useCallback(async () => {
-    const client = getNeonClient();
-    if (!client) {
-      setError(
-        "Database is not set up yet. Add NEXT_PUBLIC_NEON_AUTH_URL and NEXT_PUBLIC_NEON_DATA_API_URL to your environment."
-      );
-      setLoading(false);
-      return;
-    }
-
-    setLoading(true);
-    setError(null);
-
-    try {
-      const { data, error: fetchError } = await client
-        .from("items")
-        .select(
-          "id, title, description, condition, est_value_ugx, wants, area, status, created_at"
-        )
-        .eq("status", "open")
-        .order("created_at", { ascending: false })
-        .limit(50);
-
-      if (fetchError) {
-        const msg = fetchError.message.toLowerCase();
-        if (msg.includes("permission denied") || msg.includes("401")) {
-          setError(
-            "Items cannot be read yet. Run migrations/001_phase1_neon.sql in Neon to grant read access."
-          );
-        } else {
-          setError("Could not load items right now. Please try again.");
-        }
-        setItems([]);
-      } else {
-        setItems((data as OpenItem[]) ?? []);
-      }
-    } catch {
-      setError(
-        "Could not reach the server. Check your internet connection and try again."
-      );
-      setItems([]);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
+const icons = [
+  LayoutGrid,
+  Smartphone,
+  Laptop,
+  Headphones,
+  Shirt,
+  Armchair,
+  Bike,
+  Shapes,
+];
+export function ItemFeed({ bookmarks = false }: { bookmarks?: boolean }) {
+  const { ready, request, saved, refresh } = useMarket();
+  const [term, setTerm] = useState(""),
+    [area, setArea] = useState(""),
+    [category, setCategory] = useState(""),
+    [sort, setSort] = useState("new");
+  const [page, setPage] = useState(0),
+    [key, setKey] = useState(0);
+  const [items, setItems] = useState<Listing[]>([]),
+    [busy, setBusy] = useState(true),
+    [err, setErr] = useState("");
+  const ids = bookmarks ? saved.join(",") : "";
   useEffect(() => {
-    loadItems();
-  }, [loadItems]);
-
-  const filteredItems = useMemo(() => {
-    const term = query.trim().toLowerCase();
-    if (!term) return items;
-
-    return items.filter((item) => {
-      const searchable = [
-        item.title,
-        item.wants ?? "",
-        item.description ?? "",
-        item.area ?? "",
-        item.condition ?? "",
-      ]
-        .join(" ")
-        .toLowerCase();
-      return searchable.includes(term);
-    });
-  }, [items, query]);
-
+    if (!ready) return;
+    let ignore = false;
+    setBusy(true);
+    setErr("");
+    const timer = setTimeout(
+      async () => {
+        try {
+          const rows =
+            bookmarks && !ids
+              ? []
+              : await request<Listing[]>("sw_browse", {
+                  ...browseArgs,
+                  p_category: category,
+                  p_ids: bookmarks ? ids.split(",") : null,
+                  p_offset: page * 12,
+                  p_term: term.trim(),
+                  p_area: area.trim(),
+                  p_sort: sort,
+                });
+          if (!ignore) setItems(rows);
+        } catch (e) {
+          if (!ignore) {
+            setErr(message(e));
+            setItems([]);
+          }
+        } finally {
+          if (!ignore) setBusy(false);
+        }
+      },
+      term || area ? 250 : 0,
+    );
+    return () => {
+      ignore = true;
+      clearTimeout(timer);
+    };
+  }, [ready, term, area, category, sort, page, key, request, bookmarks, ids]);
+  function clear() {
+    setPage(0);
+    setTerm("");
+    setArea("");
+    setCategory("");
+  }
+  function flip(n: number) {
+    setPage(n);
+    document.getElementById("explore")?.scrollIntoView({ behavior: "smooth" });
+  }
   return (
-    <section aria-label="Open items for swap" className="space-y-4">
-      <div className="flex gap-2">
-        <div className="relative flex-1">
-          <label htmlFor="feed-search" className="sr-only">
-            Search items, wants, or area
-          </label>
-          <input
-            id="feed-search"
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search phone, fridge, Busega..."
-            className="min-h-[44px] w-full rounded-lg border border-line bg-surface px-3.5 text-sm text-ink placeholder:text-muted"
-          />
-        </div>
-
-        <button
-          type="button"
-          onClick={loadItems}
-          disabled={loading}
-          className="min-h-[44px] shrink-0 rounded-lg border border-line bg-surface px-3.5 text-sm font-medium text-ink hover:bg-page disabled:opacity-60"
-        >
-          Refresh
-        </button>
-      </div>
-
-      {loading && (
-        <div className="rounded-xl border border-line bg-surface p-6 text-center text-sm text-muted">
-          Loading open items...
-        </div>
-      )}
-
-      {!loading && error && (
-        <div
-          role="alert"
-          className="rounded-xl border border-accent bg-surface p-5 text-sm text-ink"
-        >
-          <p>{error}</p>
-          <button
-            type="button"
-            onClick={loadItems}
-            className="mt-3 min-h-[44px] rounded-lg bg-brand px-4 text-sm font-semibold text-white"
-          >
-            Try again
-          </button>
-        </div>
-      )}
-
-      {!loading && !error && items.length === 0 && (
-        <div className="rounded-xl border border-line bg-surface p-6 text-center">
-          <p className="text-sm font-medium text-ink">No open items yet.</p>
-          <p className="mt-1 text-sm text-muted">
-            Post something you have and tell people what you want.
-          </p>
-          <Link
-            href="/post"
-            className="mt-4 inline-flex min-h-[44px] items-center rounded-lg bg-brand px-5 text-sm font-semibold text-white"
-          >
-            Post the first item
-          </Link>
-        </div>
-      )}
-
-      {!loading && !error && items.length > 0 && filteredItems.length === 0 && (
-        <div className="rounded-xl border border-line bg-surface p-6 text-center">
-          <p className="text-sm font-medium text-ink">
-            No items match &ldquo;{query.trim()}&rdquo;.
-          </p>
-          <button
-            type="button"
-            onClick={() => setQuery("")}
-            className="mt-3 min-h-[44px] rounded-lg border border-line bg-surface px-4 text-sm font-medium text-ink hover:bg-page"
-          >
-            Clear search
-          </button>
-        </div>
-      )}
-
-      {!loading && !error && filteredItems.length > 0 && (
+    <div className="home">
+      {!bookmarks && (
         <>
-          <p className="text-xs text-muted">
-            Showing {filteredItems.length}{" "}
-            {filteredItems.length === 1 ? "item" : "items"}
-            {query.trim() ? ` matching "${query.trim()}"` : " ready to swap"}
-          </p>
-          <div className="space-y-3">
-            {filteredItems.map((item) => (
-              <ItemCard key={item.id} item={item} />
-            ))}
+          <section className="hero">
+            <div className="intro">
+              <div className="overline">
+                <i /> UGANDA’S SWAP MARKET
+              </div>
+              <h1>
+                Swap more. <em>Spend less.</em>
+              </h1>
+              <p>Trade what you have for what you want, close to home.</p>
+              <form
+                className="search"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  setKey((n) => n + 1);
+                  setPage(0);
+                  document
+                    .getElementById("explore")
+                    ?.scrollIntoView({ behavior: "smooth" });
+                }}
+              >
+                <label>
+                  <Search size={20} />
+                  <input
+                    type="search"
+                    placeholder="Search items or wants"
+                    aria-label="Search items and wants"
+                    value={term}
+                    maxLength={100}
+                    onChange={(e) => {
+                      setPage(0);
+                      setTerm(e.target.value);
+                    }}
+                  />
+                </label>
+                <label className="where">
+                  <MapPin size={19} />
+                  <input
+                    aria-label="Filter by area"
+                    placeholder="All areas"
+                    value={area}
+                    list="places"
+                    onChange={(e) => {
+                      setPage(0);
+                      setArea(e.target.value);
+                    }}
+                    maxLength={60}
+                  />
+                </label>
+                <datalist id="places">
+                  {SUGGESTED_AREAS.map((a) => (
+                    <option key={a}>{a}</option>
+                  ))}
+                </datalist>
+                <button className="btn" aria-label="Search listings">
+                  <Search size={19} />
+                  <span>Search</span>
+                </button>
+              </form>
+            </div>
+            <div className="collage" aria-hidden>
+              <div className="polaroid first">
+                <Sample index={4} />
+              </div>
+              <div className="polaroid second">
+                <Sample index={3} />
+              </div>
+              <span className="sticker">
+                <ArrowRightLeft size={32} strokeWidth={2.6} />
+              </span>
+              <svg
+                viewBox="0 0 402 250"
+                fill="none"
+                strokeLinecap="round"
+                strokeWidth="4"
+              >
+                <path
+                  d="M31 48L11 31M43 34L37 13M20 64L4 60M357 198L374 213M347 211L353 230M370 187L390 190"
+                  stroke="#e68b29"
+                />
+                <path
+                  d="M110 211Q153 255 220 216M197 211L222 215 213 237"
+                  stroke="#007961"
+                />
+              </svg>
+            </div>
+          </section>
+          <div className="pills" aria-label="Categories">
+            {["", ...categories].map((c, i) => {
+              const Icon = icons[i];
+              return (
+                <button
+                  key={c}
+                  aria-pressed={category === c}
+                  className={category === c ? "selected" : ""}
+                  onClick={() => {
+                    setCategory(c);
+                    setPage(0);
+                  }}
+                >
+                  <Icon size={17} />
+                  {c || "All items"}
+                </button>
+              );
+            })}
           </div>
         </>
       )}
-    </section>
+      <section id="explore">
+        <div className="sectionhead">
+          <h2>
+            {bookmarks
+              ? "Saved items"
+              : area || term
+                ? "Search results"
+                : category || "Latest listings"}
+          </h2>
+          <div className="actions">
+            {(category || term || area) && (
+              <button className="clear" onClick={clear}>
+                <X size={16} />
+                Reset
+              </button>
+            )}
+            <button
+              className="refresh"
+              aria-label="Refresh listings"
+              onClick={() => {
+                setKey((n) => n + 1);
+                void refresh();
+              }}
+            >
+              <RefreshCw size={16} />
+            </button>
+            <label className="sort">
+              <ArrowUpDown size={15} />
+              <select
+                aria-label="Sort listings"
+                value={sort}
+                onChange={(e) => {
+                  setSort(e.target.value);
+                  setPage(0);
+                }}
+              >
+                <option value="new">Newest first</option>
+                <option value="low">Lowest value</option>
+                <option value="high">Highest value</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        {bookmarks && (
+          <p className="sub">Available listings saved on this device.</p>
+        )}
+        {busy ? (
+          <div className="grid" role="status" aria-label="Loading listings">
+            {[1, 2, 3, 4].map((n) => (
+              <div className="skeleton" key={n} />
+            ))}
+          </div>
+        ) : err ? (
+          <div className="empty" role="alert">
+            <p>{err}</p>
+            <button className="btn" onClick={() => setKey((n) => n + 1)}>
+              Try again
+            </button>
+          </div>
+        ) : items.length ? (
+          <div className="grid">
+            {items.slice(0, 12).map((item) => (
+              <ItemCard key={item.id} item={item} />
+            ))}
+          </div>
+        ) : (
+          <div className="empty">
+            {bookmarks ? (
+              <>
+                <Heart />
+                <h3>No saved items available</h3>
+                <Link className="btn" href="/">
+                  Explore listings
+                </Link>
+              </>
+            ) : term || category || area ? (
+              <>
+                <h3>No matching listings</h3>
+                <button className="btn" onClick={clear}>
+                  Show all items
+                </button>
+              </>
+            ) : (
+              <>
+                <h3>No open listings yet</h3>
+                <Link className="btn" href="/post">
+                  Post an item
+                </Link>
+              </>
+            )}
+          </div>
+        )}
+        {(page > 0 || items.length > 12) && (
+          <div className="pager">
+            <button disabled={!page} onClick={() => flip(page - 1)}>
+              Previous
+            </button>
+            Page {page + 1}
+            <button
+              disabled={items.length <= 12}
+              onClick={() => flip(page + 1)}
+            >
+              Next
+            </button>
+          </div>
+        )}
+      </section>
+    </div>
   );
 }
