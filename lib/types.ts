@@ -56,6 +56,7 @@ export type Listing = {
   rating?: number | null;
 };
 export type Profile = {
+  deletion_requested_at: string | null;
   share_phone: boolean;
   public_id: string;
   verification_level: number;
@@ -67,6 +68,7 @@ export type Profile = {
   accepted_at: string | null;
 };
 export type Swap = {
+  disputed: boolean;
   code: string;
   amount: number;
   iPay: boolean;
@@ -120,6 +122,7 @@ export type PublicMember = {
   items: Listing[];
 };
 export type Chain = {
+  disputed: boolean;
   id: string;
   status: string;
   approved: boolean;

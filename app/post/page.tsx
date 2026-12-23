@@ -1,4 +1,5 @@
 "use client";
+import { Limit } from "@/components/Safety";
 import { useState } from "react";
 import { Area, Feedback, Private, useTask } from "@/components/Forms";
 import { useMarket } from "@/components/Market";
@@ -71,6 +72,7 @@ function Editor() {
           ? "Saving changes cancels pending offers for this listing."
           : "Describe what you have and what you’d like in return."}
       </p>
+      <Limit />
       <label className="upload">
         {photo ? (
           <img src={photo} alt="Listing preview" />

@@ -1,4 +1,5 @@
 "use client";
+import { Limit } from "@/components/Safety";
 import { useState, useEffect } from "react";
 import { useParams, useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
@@ -161,6 +162,7 @@ function Offer({ item }: { item: Listing }) {
           }}
         >
           <h3>Propose a swap</h3>
+          <Limit />
           <label>
             Your item
             <select

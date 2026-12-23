@@ -1,4 +1,5 @@
 "use client";
+import { Report } from "@/components/Safety";
 import { useState } from "react";
 import { useMarket } from "./Market";
 import { CodeEntry } from "./Handover";
@@ -35,6 +36,15 @@ export function ChainCard({ c }: { c: Chain }) {
         </div>
       ))}
       <strong>Meet together at {c.place}</strong>
+      <Report
+        kind="chain"
+        subject={c.id}
+        people={c.legs}
+        accepted={c.status === "accepted"}
+      />
+      {c.disputed && (
+        <div className="safety">Under review. Do not hand over your item.</div>
+      )}
       {c.status === "pending" && (
         <>
           <p>
@@ -51,7 +61,7 @@ export function ChainCard({ c }: { c: Chain }) {
           )}
         </>
       )}
-      {c.status === "accepted" && (
+      {!c.disputed && c.status === "accepted" && (
         <>
           <p>
             {c.confirmations} of 3 confirmed. Meet all three people in person.

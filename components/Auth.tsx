@@ -1,7 +1,9 @@
 "use client";
 import Link from "next/link";
 import { useState, useEffect } from "react";
-import { client } from "@/lib/neon";
+import { Area } from "./Forms";
+import { normalizePhone } from "@/lib/profile";
+import { client, rpc, connect } from "@/lib/neon";
 import { nextPath } from "@/lib/profile";
 import { Feedback, LoginPrompt, useTask } from "./Forms";
 import { useMarket } from "./Market";
@@ -48,6 +50,11 @@ export function Auth({ signup = false }: { signup?: boolean }) {
             return;
           }
           if (signup) {
+            const phone = normalizePhone(String(form.get("phone") || ""));
+            if (!/^\+256\d{9}$/.test(phone))
+              throw Error("Enter a Ugandan phone number such as 07XX XXX XXX.");
+            if (!form.has("adult") || !form.has("consent"))
+              throw Error("Confirm your age and review the privacy terms.");
             const result = await auth.signUp.email({
               email: address,
               password,
@@ -62,7 +69,21 @@ export function Auth({ signup = false }: { signup?: boolean }) {
               setVerify(true);
               return;
             }
-            location.assign("/account?next=" + encodeURIComponent(next));
+            try {
+              await rpc(
+                "sw_publish_profile",
+                {
+                  p_name: String(form.get("name")).trim(),
+                  p_phone: phone,
+                  p_area: form.get("area"),
+                  p_agreed: true,
+                },
+                connect(),
+              );
+              location.assign(next);
+            } catch {
+              location.assign("/account?next=" + encodeURIComponent(next));
+            }
             return;
           }
           const result = await auth.signIn.email({ email: address, password });
@@ -153,10 +174,35 @@ export function Auth({ signup = false }: { signup?: boolean }) {
             />
           </label>
           {signup && (
-            <p>
-              Read our <Link href="/privacy">privacy and safety guide</Link>{" "}
-              before joining. Trading is for adults.
-            </p>
+            <>
+              <Area />
+              <label>
+                Private Ugandan phone
+                <input
+                  name="phone"
+                  type="tel"
+                  placeholder="07XX XXX XXX"
+                  autoComplete="tel"
+                  required
+                />
+              </label>
+              <small>
+                Used for your account. Sharing it with a swap partner is
+                optional.
+              </small>
+              <label className="check">
+                <input type="checkbox" name="adult" required />I am at least 18
+                years old.
+              </label>
+              <label className="check">
+                <input type="checkbox" name="consent" required />
+                <span>
+                  I agree to the{" "}
+                  <Link href="/privacy">privacy and safety terms</Link> and to
+                  showing my public name, general area and swap history.
+                </span>
+              </label>
+            </>
           )}
         </>
       )}

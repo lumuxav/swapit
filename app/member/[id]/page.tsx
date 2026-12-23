@@ -1,4 +1,5 @@
 "use client";
+import { Report } from "@/components/Safety";
 import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
@@ -96,6 +97,7 @@ function Page({ id }: { id: string }) {
               Meet in public and check both items before you confirm.
             </small>
           </section>
+          {!me && <Report kind="member" subject={id} />}
           <h2>Open listings</h2>
           {member.items.length ? (
             <div className="grid profileItems">

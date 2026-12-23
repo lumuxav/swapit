@@ -3,11 +3,13 @@ import { useState } from "react";
 import { Area, Feedback, Private, useTask } from "@/components/Forms";
 import { useMarket } from "@/components/Market";
 import { nextPath, normalizePhone } from "@/lib/profile";
+import { AccountSafety } from "@/components/Safety";
 import Link from "next/link";
 export default function Account() {
   return (
     <Private>
       <Profile />
+      <AccountSafety />
     </Private>
   );
 }
@@ -51,6 +53,11 @@ function Profile() {
       }}
     >
       <h1>My profile</h1>
+      {profile?.status === "frozen" && (
+        <div role="status" className="safety">
+          Trading is paused while your account is under review.
+        </div>
+      )}
       {profile?.public_id && profile.status === "active" && (
         <Link className="alt" href={"/member/" + profile.public_id}>
           View public profile

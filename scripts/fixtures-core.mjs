@@ -105,10 +105,14 @@ export async function seed(db, migrations) {
       "insert into items(id,owner_id,title,wants,category,area,est_value_ugx,condition,description,created_at) values($1,$2,$3,$4,$5,$6,$7,$8,$9,now()-$10*interval '1 hour')",
       [id(i + 101), id([1, 2, 3, 2, 1, 3, 2, 1, 3][i]), ...row, i + 1],
     );
+  await db.exec("update public.profiles set completed_swaps=3");
   return db;
 }
 const actions = {
   sw_dashboard: [],
+  sw_deletion_request: [],
+  sw_my_reports: [],
+  sw_flag: ["kind", "subject", "reason", "member"],
   sw_catalog: ["after"],
   sw_chain_start: ["first", "second", "third", "place"],
   sw_chain_act: ["chain", "action", "code"],
@@ -140,7 +144,7 @@ const actions = {
   sw_rate: ["swap", "stars"],
 };
 export async function run(db, who, fn, args = {}) {
-  if (!Object.hasOwn(actions, fn) || ![0, 1, 2, 3].includes(who))
+  if (!Object.hasOwn(actions, fn) || ![0, 1, 2, 3, 4].includes(who))
     throw new Error("Unknown action");
   const params = actions[fn].map((k) => args["p_" + k] ?? null);
   return db.transaction(async (tx) => {

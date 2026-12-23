@@ -1,4 +1,5 @@
 "use client";
+import { Limit } from "@/components/Safety";
 import { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -85,6 +86,7 @@ function Search() {
         </div>
       ) : (
         <>
+          <Limit />
           <div className="memberHero stack">
             <label>
               What you have

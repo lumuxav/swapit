@@ -1,41 +1,59 @@
 import Link from "next/link";
+// TODO before launch: operator to confirm retention, dispute support, PDPO registration and legal review.
 export default function Privacy() {
   return (
     <article className="panel stack formPage">
       <h1>Privacy & safety</h1>
       <p>
-        SwapIt connects adults in Uganda to trade in person. We do not inspect
-        goods, handle payments or guarantee an exchange.
+        SwapIt connects adults in Uganda to exchange goods in person. We do not
+        inspect items, handle money or guarantee a swap. You must be at least
+        18.
       </p>
-      <h3>What others see</h3>
+      <h2>What is public</h2>
       <p>
-        Open listings show your display name, general area, rating, item details
-        and photo. Keep your home address, contact details and identity
-        documents out of public posts.
+        People can see your display name, general area, trust level, completed
+        swap count, ratings, reviews and open listings. Keep contact details,
+        home addresses and ID documents out of public fields and photos.
       </p>
-      <h3>Your account</h3>
+      <h2>What stays private</h2>
       <p>
-        Neon manages email sign-in. Your profile stores your display name, area,
-        optional phone and when you agreed to these terms. Other members cannot
-        read your profile phone. Saved listings stay in this browser. Use My
-        profile to change your information or remove your phone.
+        Neon manages sign-in. We use your email and phone for your account.
+        Phone sharing is off by default. If you opt in, your accepted and
+        completed direct swap partners can see your number and open WhatsApp.
+        Turn sharing off in My profile to stop future access. A partner may
+        already have saved your number.
       </p>
-      <h3>Offers and messages</h3>
       <p>
-        Only the two members see proposal details and chat in the app. The
-        service stores listings, proposals, messages and ratings, including
-        after completion. A report sends the listing ID, your account ID and
-        your reason to the service for review.
+        Only participants can access their proposals, meetup details and
+        conversations in the app. Messages and proposals are checked for common
+        fraud patterns. A report records the accounts involved, the reason and
+        the relevant listing or swap for operator review. Three distinct
+        reporters can pause an account. Reports about an accepted swap pause
+        confirmation.
       </p>
-      <h3>When you meet</h3>
+      <h2>Keeping and removing data</h2>
       <p>
-        Choose a busy public place during daylight, tell someone where you are
-        going and test each item. Never share passwords, codes or deposits. You
-        can decline or cancel before either person confirms. Only confirm after
-        handover.
+        Your profile and trading records stay while your account is open,
+        including after a swap ends. Saved item links stay on your device until
+        you remove them or clear site data. Close listings in My swaps and
+        change your details in My profile.
       </p>
-      <Link className="btn" href="/">
-        Explore listings
+      <p>
+        Use Request account deletion in My profile to hide your profile and
+        listings and request removal by an operator. Resolve active handovers
+        first. Reports and records needed to resolve a dispute may be kept until
+        review is finished. There is no automatic deletion deadline for account
+        requests.
+      </p>
+      <h2>At handover</h2>
+      <p>
+        Meet in daylight in a busy public place. Tell someone where you are
+        going. Inspect every item and compare the shared swap code in person.
+        Only confirm after receiving your item. Never send a deposit, password
+        or login code. Top-ups are agreements between members.
+      </p>
+      <Link className="btn" href="/account">
+        My profile
       </Link>
     </article>
   );

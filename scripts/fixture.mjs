@@ -10,6 +10,7 @@ export async function setup() {
       "003_profiles",
       "004_handovers",
       "005_matching",
+      "006_safety",
     ].map((name) =>
       fs.readFile(
         new URL("../migrations/" + name + ".sql", import.meta.url),

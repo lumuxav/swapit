@@ -1,4 +1,5 @@
 "use client";
+import { Report } from "@/components/Safety";
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { ArrowRightLeft, MapPin, RefreshCw, Send, Star } from "lucide-react";
@@ -194,6 +195,10 @@ function Trade({ swap: s }: { swap: Swap }) {
           WhatsApp · {s.contact}
         </a>
       )}
+      <Report kind="swap" subject={s.id} accepted={s.status === "accepted"} />
+      {s.disputed && (
+        <div className="safety">Under review. Do not hand over your item.</div>
+      )}
       {s.note && <p className="copy">{s.note}</p>}
       {s.status === "pending" &&
         (s.outgoing ? (
@@ -225,7 +230,7 @@ function Trade({ swap: s }: { swap: Swap }) {
             </button>
           </div>
         ))}
-      {s.status === "accepted" && (
+      {s.status === "accepted" && !s.disputed && (
         <>
           <h4>Private messages</h4>
           <div className="messages" aria-live="polite">

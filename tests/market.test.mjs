@@ -156,7 +156,7 @@ test("profile, photo limits and search beyond first 50", async () => {
 });
 test("public profile never reveals phone or auth ID, only participants can review once", async () => {
   const member = await call(1, "dashboard");
-  assert.equal(member.profile.completed_swaps, 1);
+  assert.equal(member.profile.completed_swaps, 4);
   const p_id = member.profile.public_id;
   const lookup = () => call(0, "member", { p_id, p_offset: 0 });
   assert.notEqual(p_id, id(1));

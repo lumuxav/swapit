@@ -45,7 +45,7 @@ test("chains lock three listings, invalidate competitors and require all three c
     for (const who of [1, 2, 3])
       assert.equal(
         (await run(db, who, "sw_dashboard")).profile.completed_swaps,
-        1,
+        4,
       );
   } finally {
     await db.close();
