@@ -1,4 +1,6 @@
 "use client";
+import { T, useLanguage } from "@/components/Language";
+
 import { Limit } from "@/components/Safety";
 import { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
@@ -63,25 +65,29 @@ function Search() {
   return (
     <div className="inner stack">
       <div className="sectionhead">
-        <h1>Matches</h1>
+        <h1>
+          <T>Matches</T>
+        </h1>
         <button
           className="alt"
           aria-label="Refresh matches"
           onClick={() => retry(key + 1)}
         >
           <RefreshCw size={17} />
-          Refresh
+          <T>Refresh</T>
         </button>
       </div>
       {!current ? (
         <div className="empty">
-          <h2>What can you offer?</h2>
+          <h2>
+            <T>What can you offer?</T>
+          </h2>
           <p>
             List an item and tell us what you want. We’ll look for two-way and
             three-way swaps.
           </p>
           <Link className="btn" href="/post">
-            Post an item
+            <T>Post an item</T>
           </Link>
         </div>
       ) : (
@@ -89,7 +95,7 @@ function Search() {
           <Limit />
           <div className="memberHero stack">
             <label>
-              What you have
+              <T>What you have</T>
               <select
                 value={current.id}
                 onChange={(e) => select(e.target.value)}
@@ -102,7 +108,7 @@ function Search() {
               </select>
             </label>
             <div>
-              Looking for <strong>{current.wants}</strong>
+              <T>Looking for</T> <strong>{current.wants}</strong>
             </div>
             <small>
               Suggestions use words and categories. Check condition and value
@@ -136,7 +142,7 @@ function Search() {
                 “laptop”.
               </p>
               <Link className="alt" href={"/post?edit=" + current.id}>
-                Edit listing
+                <T>Edit listing</T>
               </Link>
             </div>
           )}
@@ -146,6 +152,7 @@ function Search() {
   );
 }
 function Match({ match: { offer, target, third } }: { match: Suggestion }) {
+  const { t } = useLanguage();
   const { request, refresh } = useMarket(),
     router = useRouter(),
     { error, busy, run } = useTask();
@@ -156,7 +163,7 @@ function Match({ match: { offer, target, third } }: { match: Suggestion }) {
     <article className="panel stack">
       <span className="tag">
         <ArrowRightLeft size={16} />
-        {third ? "3-way swap" : "Direct swap"}
+        {t(third ? "3-way swap" : "Direct swap")}
       </span>
       <h3>
         <Link href={"/item/" + target.id}>{target.title}</Link>
@@ -198,7 +205,7 @@ function Match({ match: { offer, target, third } }: { match: Suggestion }) {
         >
           <Spot area={target.area} />
           <button className="btn" disabled={busy}>
-            Propose 3-way swap
+            <T>Propose 3-way swap</T>
           </button>
           <Feedback error={error} />
         </form>
@@ -207,7 +214,7 @@ function Match({ match: { offer, target, third } }: { match: Suggestion }) {
           className="btn"
           href={"/item/" + target.id + "?offer=" + offer.id}
         >
-          Propose swap
+          <T>Propose swap</T>
         </Link>
       )}
     </article>

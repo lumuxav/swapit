@@ -1,4 +1,6 @@
 "use client";
+import { T } from "@/components/Language";
+
 import { Report } from "@/components/Safety";
 import { useState } from "react";
 import { useMarket } from "./Market";
@@ -25,7 +27,9 @@ export function ChainCard({ c }: { c: Chain }) {
   return (
     <article className="panel stack">
       <div className="facts">
-        <h3>3-way swap</h3>
+        <h3>
+          <T>3-way swap</T>
+        </h3>
         <span className="tag">{c.status}</span>
       </div>
       {c.legs.map((l) => (
@@ -74,7 +78,7 @@ export function ChainCard({ c }: { c: Chain }) {
                 disabled={busy || code.length !== 6}
                 onClick={() => act("confirm")}
               >
-                Confirm handover
+                <T>Confirm handover</T>
               </button>
             </>
           )}

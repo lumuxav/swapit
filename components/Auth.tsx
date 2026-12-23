@@ -1,4 +1,6 @@
 "use client";
+import { T, useLanguage } from "@/components/Language";
+
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import { Area } from "./Forms";
@@ -8,6 +10,7 @@ import { nextPath } from "@/lib/profile";
 import { Feedback, LoginPrompt, useTask } from "./Forms";
 import { useMarket } from "./Market";
 export function Auth({ signup = false }: { signup?: boolean }) {
+  const { t } = useLanguage();
   const { demo, ready, user } = useMarket();
   const [next, setNext] = useState("/"),
     [email, setEmail] = useState(""),
@@ -99,7 +102,9 @@ export function Auth({ signup = false }: { signup?: boolean }) {
       }}
     >
       <h1>
-        {verify ? "Check your email" : signup ? "Join SwapIt" : "Welcome back"}
+        {t(
+          verify ? "Check your email" : signup ? "Join SwapIt" : "Welcome back",
+        )}
       </h1>
       {verify ? (
         <>
@@ -141,7 +146,7 @@ export function Auth({ signup = false }: { signup?: boolean }) {
         <>
           {signup && (
             <label>
-              Display name
+              <T>Display name</T>
               <input
                 name="name"
                 required
@@ -152,7 +157,7 @@ export function Auth({ signup = false }: { signup?: boolean }) {
             </label>
           )}
           <label>
-            Email
+            <T>Email</T>
             <input
               type="email"
               name="email"
@@ -163,7 +168,7 @@ export function Auth({ signup = false }: { signup?: boolean }) {
             />
           </label>
           <label>
-            Password
+            <T>Password</T>
             <input
               type="password"
               name="password"
@@ -177,7 +182,7 @@ export function Auth({ signup = false }: { signup?: boolean }) {
             <>
               <Area />
               <label>
-                Private Ugandan phone
+                <T>Private Ugandan phone</T>
                 <input
                   name="phone"
                   type="tel"
@@ -208,13 +213,15 @@ export function Auth({ signup = false }: { signup?: boolean }) {
       )}
       <Feedback error={error} />
       <button className="btn" disabled={busy}>
-        {busy
-          ? "Please wait…"
-          : verify
-            ? "Verify email"
-            : signup
-              ? "Create account"
-              : "Log in"}
+        {t(
+          busy
+            ? "Please wait…"
+            : verify
+              ? "Verify email"
+              : signup
+                ? "Create account"
+                : "Log in",
+        )}
       </button>
       <Link
         href={
@@ -223,7 +230,7 @@ export function Auth({ signup = false }: { signup?: boolean }) {
           encodeURIComponent(next)
         }
       >
-        {signup || verify ? "Go to login" : "Create an account"}
+        {t(signup || verify ? "Go to login" : "Create an account")}
       </Link>
     </form>
   );

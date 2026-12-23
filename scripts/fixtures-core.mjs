@@ -56,7 +56,7 @@ export async function seed(db, migrations) {
     ],
     [
       "Wireless headphones",
-      "Bluetooth speaker",
+      "City bicycle",
       "Electronics",
       "Mengo",
       320000,
@@ -65,7 +65,7 @@ export async function seed(db, migrations) {
     ],
     [
       "Mustard two-seater sofa",
-      "Bookshelf or desk",
+      "Wireless headphones",
       "Home",
       "Najjera",
       630000,
@@ -74,7 +74,7 @@ export async function seed(db, migrations) {
     ],
     [
       "City bicycle",
-      "Wireless headphones",
+      "Two-seater sofa",
       "Sports",
       "Kampala",
       370000,
@@ -110,6 +110,25 @@ export async function seed(db, migrations) {
 }
 const actions = {
   sw_dashboard: [],
+  sw_home: [],
+  sw_groups: [],
+  sw_group: ["action", "group", "user", "name", "description"],
+  sw_read_alerts: ["through"],
+  sw_moderate: ["report", "action"],
+  sw_service_member: [],
+  sw_gallery: ["item"],
+  sw_save_gallery: [
+    "id",
+    "title",
+    "wants",
+    "area",
+    "description",
+    "category",
+    "condition",
+    "value",
+    "photo",
+    "extra",
+  ],
   sw_deletion_request: [],
   sw_my_reports: [],
   sw_flag: ["kind", "subject", "reason", "member"],

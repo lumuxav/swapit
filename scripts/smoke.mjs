@@ -37,6 +37,58 @@ try {
     );
   }
   await page.setViewportSize({ width: 390, height: 844 });
+  await button("Luganda").first().click();
+  await see("Ebituukana");
+  await button("English").first().click();
+  await link("Matches").click();
+  await see("Direct swap");
+  await page
+    .getByLabel("What you have")
+    .selectOption({ label: "Wireless headphones" });
+  await see("3-way swap");
+  await page
+    .getByLabel("Suggested public meeting spot")
+    .first()
+    .fill("Busy mall entrance");
+  await button("Propose 3-way swap").first().click();
+  await page.waitForURL("**/swaps");
+  await see("3-way swap");
+  await change("Joel");
+  await button("Accept 3-way swap").click();
+  await page.getByText(/2 of 3 agreed/).waitFor();
+  await change("Ruth");
+  await button("Accept 3-way swap").click();
+  await page.getByText(/0 of 3 confirmed/).waitFor();
+  for (const member of ["Ruth", "Joel", "Amina"]) {
+    if (member !== "Ruth") await change(member);
+    await page
+      .getByLabel("Enter the six-digit swap code")
+      .fill(await page.getByTestId("swap-code").innerText());
+    await button("Confirm handover").click();
+    await button("Confirm handover").waitFor({ state: "detached" });
+  }
+  await see("No active proposals");
+  console.log("Language switch and full three-way cycle passed");
+  await link("Amina").click();
+  await link("View public profile").click();
+  await page.getByText(/Completed swaps/).first().waitFor();
+  await link("Edit profile").click();
+  await link("Groups").click();
+  await page.getByText("+ Create a group", { exact: true }).click();
+  await page.getByLabel("Group name").fill("Demo traders");
+  await button("Create group").click();
+  await see("Demo traders");
+  await change("Joel");
+  await link("Joel").click();
+  await link("Groups").click();
+  await button("Request to join").click();
+  await see("Waiting for approval");
+  await change("Amina");
+  await link("Alerts").click();
+  await page.getByText("New request to join Demo traders").click();
+  await button("Approve").click();
+  await see("2 members");
+  console.log("Public profile, group request, alert and approval passed");
   await link("Amina").click();
   await page.getByLabel("Public name").fill("Amina Demo");
   await button("Save profile").click();
@@ -90,11 +142,17 @@ try {
   await page.locator("input[name=value]").fill("20,000");
   await page.getByLabel("Listing photo").setInputFiles("public/examples.webp");
   await button("Remove photo").waitFor();
+  await page
+    .getByLabel(/Add more photos/)
+    .setInputFiles("public/examples.webp");
+  await button("Remove photo 2").waitFor();
   await button("Publish listing").click();
+  await button("Photo 2").click();
   await see("Test radio");
   await link("Edit listing").click();
   await page.getByLabel("What do you have?").fill("Radio with batteries");
   assert.equal(await page.locator("input[name=value]").inputValue(), "20000");
+  await button("Remove photo 2").waitFor();
   await button("Save changes").click();
   await see("Radio with batteries");
   await link("Manage offers").click();

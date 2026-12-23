@@ -1,6 +1,8 @@
 "use client";
+import { T } from "@/components/Language";
+
 import Link from "next/link";
-import { ArrowRightLeft, Heart, MapPin, PackageOpen } from "lucide-react";
+import { Heart, MapPin, PackageOpen } from "lucide-react";
 import { formatUgx, formatPostedDate } from "@/lib/format";
 import type { Listing } from "@/lib/types";
 import { useMarket } from "./Market";
@@ -60,14 +62,22 @@ export function ItemCard({ item }: { item: Listing }) {
           )}
         </div>
         <div className="cardbody">
-          <h3>{item.title}</h3>
-          <span className="price">{formatUgx(item.est_value_ugx)}</span>
-          <div className="wants">
-            <ArrowRightLeft size={16} />
-            <span>
-              Wants <strong>{item.wants || "Offers"}</strong>
-            </span>
+          {item.shared_group && <span className="tag">In your group</span>}
+          <div className="exchangeCard">
+            <div>
+              <small>
+                <T>Has</T>
+              </small>
+              <h3>{item.title}</h3>
+            </div>
+            <div>
+              <small>
+                <T>Wants</T>
+              </small>
+              <strong>{item.wants || "Offers"}</strong>
+            </div>
           </div>
+          <span className="price">{formatUgx(item.est_value_ugx)}</span>
           <div className="meta">
             <span>
               <MapPin size={14} />

@@ -1,4 +1,6 @@
 "use client";
+import { T } from "@/components/Language";
+
 import { formatUgx } from "@/lib/format";
 import { MAX_GAP } from "@/lib/config";
 import { meetups } from "@/lib/meetups";
@@ -8,7 +10,7 @@ export function Spot({ area }: { area: string | null }) {
   const id = useId();
   return (
     <label>
-      Suggested public meeting spot
+      <T>Suggested public meeting spot</T>
       <input
         required
         minLength={3}
@@ -84,10 +86,10 @@ export function CodeEntry({
   return (
     <div className="codeEntry stack">
       <div>
-        Shared swap code <strong data-testid="swap-code">{code}</strong>
+        <T>Shared swap code</T> <strong data-testid="swap-code">{code}</strong>
       </div>
       <label>
-        Enter the six-digit swap code
+        <T>Enter the six-digit swap code</T>
         <input
           value={value}
           inputMode="numeric"

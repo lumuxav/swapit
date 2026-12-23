@@ -1,4 +1,6 @@
 "use client";
+import { T } from "@/components/Language";
+
 import { Report } from "@/components/Safety";
 import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
@@ -43,13 +45,13 @@ function Page({ id }: { id: string }) {
     <div className="inner stack">
       <Link className="back" href="/">
         <ArrowLeft size={16} />
-        Explore listings
+        <T>Explore listings</T>
       </Link>
       {error ? (
         <div className="empty" role="alert">
           {error}
           <button className="alt" onClick={() => retry(key + 1)}>
-            Retry
+            <T>Retry</T>
           </button>
         </div>
       ) : !member ? (
@@ -77,10 +79,12 @@ function Page({ id }: { id: string }) {
             </div>
             <div className="memberStats">
               <div>
-                <strong>{member.completed_swaps}</strong>Completed swaps
+                <strong>{member.completed_swaps}</strong>
+                <T>Completed swaps</T>
               </div>
               <div>
-                <strong>{member.open_count}</strong>Open listings
+                <strong>{member.open_count}</strong>
+                <T>Open listings</T>
               </div>
               <div>
                 <strong>
@@ -98,7 +102,9 @@ function Page({ id }: { id: string }) {
             </small>
           </section>
           {!me && <Report kind="member" subject={id} />}
-          <h2>Open listings</h2>
+          <h2>
+            <T>Open listings</T>
+          </h2>
           {member.items.length ? (
             <div className="grid profileItems">
               {member.items.map((i) => (
@@ -111,18 +117,20 @@ function Page({ id }: { id: string }) {
           {(offset > 0 || member.open_count > 6) && (
             <div className="pager">
               <button disabled={!offset} onClick={() => setOffset(offset - 6)}>
-                Previous
+                <T>Previous</T>
               </button>
               {offset / 6 + 1}
               <button
                 disabled={offset + 6 >= member.open_count}
                 onClick={() => setOffset(offset + 6)}
               >
-                Next
+                <T>Next</T>
               </button>
             </div>
           )}
-          <h2>Recent reviews</h2>
+          <h2>
+            <T>Recent reviews</T>
+          </h2>
           {!member.reviews.length && (
             <div className="empty">
               Members can leave a review after a completed swap.

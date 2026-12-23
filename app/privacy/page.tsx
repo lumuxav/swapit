@@ -1,9 +1,12 @@
+import { T } from "@/components/Language";
 import Link from "next/link";
 // TODO before launch: operator to confirm retention, dispute support, PDPO registration and legal review.
 export default function Privacy() {
   return (
     <article className="panel stack formPage">
-      <h1>Privacy & safety</h1>
+      <h1>
+        <T>Privacy & safety</T>
+      </h1>
       <p>
         SwapIt connects adults in Uganda to exchange goods in person. We do not
         inspect items, handle money or guarantee a swap. You must be at least
@@ -45,6 +48,24 @@ export default function Privacy() {
         review is finished. There is no automatic deletion deadline for account
         requests.
       </p>
+      <h2>Optional services</h2>
+      <p>
+        Group administrators see the public names of applicants. Only approved
+        members see a shared group label. Group names and descriptions are
+        visible to signed-in members.
+      </p>
+      <p>
+        Where enabled, a requested phone check sends your number to Twilio. An
+        optional valuation shares the item title, category and condition with
+        Anthropic. Keep personal information out of these fields.
+      </p>
+      <p>
+        Where enabled, identity verification for a high-value listing is
+        optional. An operator checks a student or work ID, or a national ID and
+        selfie, to assign a trust badge. Images stay in a private bucket.
+        Removal is scheduled within seven days. Never upload an ID as a listing
+        photo.
+      </p>
       <h2>At handover</h2>
       <p>
         Meet in daylight in a busy public place. Tell someone where you are
@@ -53,7 +74,7 @@ export default function Privacy() {
         or login code. Top-ups are agreements between members.
       </p>
       <Link className="btn" href="/account">
-        My profile
+        <T>My profile</T>
       </Link>
     </article>
   );

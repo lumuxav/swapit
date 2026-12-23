@@ -1,4 +1,6 @@
 "use client";
+import { T } from "@/components/Language";
+
 import { useState } from "react";
 import { Flag } from "lucide-react";
 import { Feedback, useTask } from "./Forms";
@@ -101,7 +103,9 @@ export function AccountSafety() {
   >(null);
   return (
     <section className="panel narrow stack">
-      <h2>Privacy and safety</h2>
+      <h2>
+        <T>Privacy and safety</T>
+      </h2>
       <Limit />
       <Link href="/privacy">How your information is used</Link>
       <button

@@ -37,6 +37,7 @@ export const categories = [
   "Other",
 ];
 export type Listing = {
+  shared_group?: boolean;
   member_id?: string;
   verification_level?: number;
   completed_swaps?: number;
@@ -56,6 +57,7 @@ export type Listing = {
   rating?: number | null;
 };
 export type Profile = {
+  phone_verified_at: string | null;
   deletion_requested_at: string | null;
   share_phone: boolean;
   public_id: string;
@@ -89,12 +91,24 @@ export type Swap = {
   messages: { id: number; body: string; sent_at: string; mine: boolean }[];
 };
 export type Dashboard = {
+  moderator: boolean;
+  pending_id: boolean;
+  alerts: {
+    id: number;
+    seen: boolean;
+    body: string;
+    created_at: string;
+    destination: string;
+  }[];
   chains: Chain[];
   profile: Profile | null;
   items: Listing[];
   swaps: Swap[];
 };
 export const blank: Dashboard = {
+  moderator: false,
+  alerts: [],
+  pending_id: false,
   profile: null,
   items: [],
   swaps: [],

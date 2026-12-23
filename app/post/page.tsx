@@ -1,6 +1,10 @@
 "use client";
+import { T, useLanguage } from "@/components/Language";
+
 import { Limit } from "@/components/Safety";
-import { useState } from "react";
+import { service, useServices } from "@/lib/optional";
+import { formatUgx } from "@/lib/format";
+import { useState, useEffect } from "react";
 import { Area, Feedback, Private, useTask } from "@/components/Forms";
 import { useMarket } from "@/components/Market";
 import { categories, CONDITION_OPTIONS } from "@/lib/types";
@@ -17,6 +21,7 @@ export default function Post() {
   );
 }
 function Editor() {
+  const { t } = useLanguage();
   const router = useRouter();
   const { dashboard, request, refresh } = useMarket(),
     { busy, error, run } = useTask();
@@ -25,6 +30,32 @@ function Editor() {
     target = params.get("offer");
   const item = dashboard.items.find((i) => i.id === id && i.status === "open");
   const [photo, setPhoto] = useState<string | null>(item?.photo || null);
+  const services = useServices();
+  const [extra, setExtra] = useState<string[]>([]),
+    [loading, setLoading] = useState(!!id),
+    [estimate, setEstimate] = useState("");
+  useEffect(() => {
+    if (!id) return;
+    let active = true;
+    void request<string[]>("sw_gallery", { p_item: id })
+      .then((p) => {
+        if (active) {
+          setExtra(p);
+          setLoading(false);
+        }
+      })
+      .catch(() => {
+        if (active)
+          void run(async () => {
+            throw Error(
+              "Reload the page to retrieve your existing photos before editing.",
+            );
+          });
+      });
+    return () => {
+      active = false;
+    };
+  }, [id, request]);
   if (id && !item)
     return (
       <div className="empty">This listing is unavailable for editing.</div>
@@ -45,7 +76,16 @@ function Editor() {
             throw Error(
               "Enter a positive whole number up to UGX 2,000,000,000.",
             );
-          const result = await request<string>("sw_save_item", {
+          if (loading) throw Error("Wait for your existing photos to load.");
+          const photos = await Promise.all(
+            extra.map(async (photo) =>
+              services.photos && photo.startsWith("data:")
+                ? (await service("photo", { photo })).path
+                : photo,
+            ),
+          );
+          const result = await request<string>("sw_save_gallery", {
+            p_extra: photos,
             p_id: id,
             p_title: data.get("title"),
             p_wants: data.get("wants"),
@@ -66,7 +106,7 @@ function Editor() {
         });
       }}
     >
-      <h1>{id ? "Edit listing" : "Post an item"}</h1>
+      <h1>{t(id ? "Edit listing" : "Post an item")}</h1>
       <p>
         {id
           ? "Saving changes cancels pending offers for this listing."
@@ -80,7 +120,7 @@ function Editor() {
           <Camera size={30} />
         )}
         <span>
-          {photo ? "Replace photo" : "Add a photo"} · JPG, PNG or WebP
+          {t(photo ? "Replace photo" : "Add a photo")} · JPG, PNG or WebP
         </span>
         <input
           aria-label="Listing photo"
@@ -95,12 +135,58 @@ function Editor() {
         />
       </label>
       {photo && (
-        <button className="quiet" type="button" onClick={() => setPhoto(null)}>
-          Remove photo
+        <button
+          className="quiet"
+          type="button"
+          onClick={() => {
+            setPhoto(null);
+            setExtra([]);
+          }}
+        >
+          <T>Remove photo</T>
         </button>
       )}
+      {photo && (
+        <>
+          <div className="thumbs">
+            {extra.map((src, i) => (
+              <button
+                type="button"
+                key={i}
+                onClick={() => setExtra(extra.filter((_, n) => n !== i))}
+                aria-label={"Remove photo " + (i + 2)}
+              >
+                <img src={src} alt="" />
+                <span>Remove</span>
+              </button>
+            ))}
+          </div>
+          {extra.length < 3 && (
+            <label>
+              Add more photos (up to four total)
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                multiple
+                disabled={loading || busy}
+                onChange={(e) => {
+                  const files = Array.from(e.target.files || []);
+                  e.target.value = "";
+                  void run(async () => {
+                    if (files.length + extra.length > 3)
+                      throw Error("Choose up to four photos in total.");
+                    const next = [...extra];
+                    for (const f of files) next.push(await compress(f));
+                    setExtra(next);
+                  });
+                }}
+              />
+            </label>
+          )}
+        </>
+      )}
       <label>
-        What do you have?
+        <T>What do you have?</T>
         <input
           name="title"
           defaultValue={item?.title}
@@ -111,7 +197,7 @@ function Editor() {
         />
       </label>
       <label>
-        What do you want in return?
+        <T>What do you want in return?</T>
         <input
           name="wants"
           defaultValue={item?.wants || ""}
@@ -123,28 +209,32 @@ function Editor() {
       </label>
       <div className="split">
         <label>
-          Category
+          <T>Category</T>
           <select name="category" defaultValue={item?.category || ""} required>
             <option disabled value="">
-              Choose category
+              <T>Choose category</T>
             </option>
             {categories.map((c) => (
-              <option key={c}>{c}</option>
+              <option key={c} value={c}>
+                {t(c)}
+              </option>
             ))}
           </select>
         </label>
         <label>
-          Condition
+          <T>Condition</T>
           <select name="condition" defaultValue={item?.condition || "Good"}>
             {CONDITION_OPTIONS.map((c) => (
-              <option key={c}>{c}</option>
+              <option key={c} value={c}>
+                {t(c)}
+              </option>
             ))}
           </select>
         </label>
       </div>
       <div className="split">
         <label>
-          Estimated value (UGX)
+          <T>Estimated value (UGX)</T>
           <input
             inputMode="numeric"
             name="value"
@@ -157,7 +247,7 @@ function Editor() {
         <Area value={item?.area || dashboard.profile?.area} />
       </div>
       <label>
-        Description
+        <T>Description</T>
         <textarea
           name="description"
           rows={4}
@@ -166,13 +256,41 @@ function Editor() {
           defaultValue={item?.description || ""}
         />
       </label>
+      {services.value && (
+        <>
+          <small>
+            For an optional AI estimate, share just the title, category and
+            condition with Anthropic. Estimates can be wrong.
+          </small>
+          <button
+            className="alt"
+            type="button"
+            disabled={busy}
+            onClick={(e) => {
+              const form = new FormData(e.currentTarget.form!);
+              void run(async () => {
+                setEstimate("");
+                const r = await service("value", {
+                  title: form.get("title"),
+                  condition: form.get("condition"),
+                  category: form.get("category"),
+                });
+                setEstimate(formatUgx(r.low) + " – " + formatUgx(r.high));
+              });
+            }}
+          >
+            Suggest a UGX range
+          </button>
+          {estimate && <p role="status">Rough estimate · {estimate}</p>}
+        </>
+      )}
       <p>
         Keep phone numbers, home addresses and personal documents out of your
         listing.
       </p>
       <Feedback error={error} />
-      <button className="btn" disabled={busy}>
-        {busy ? "Please wait…" : id ? "Save changes" : "Publish listing"}
+      <button className="btn" disabled={busy || loading}>
+        {t(busy ? "Please wait…" : id ? "Save changes" : "Publish listing")}
       </button>
       <Link className="quiet" href={id ? "/swaps" : "/"}>
         Cancel

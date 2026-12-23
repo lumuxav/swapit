@@ -84,7 +84,8 @@ export function MarketProvider({
   const request = useCallback(
     async <T,>(fn: string, args: Record<string, unknown> = {}): Promise<T> => {
       if (demo) return previewRequest<T>(who, fn, args);
-      const guestRead = fn === "sw_browse" || fn === "sw_member";
+      const guestRead =
+        fn === "sw_browse" || fn === "sw_member" || fn === "sw_gallery";
       if (!guestRead || user) {
         try {
           return await rpc<T>(fn, args);
@@ -93,7 +94,11 @@ export function MarketProvider({
         }
       }
       const res = await fetch(
-        fn === "sw_member" ? "/api/member" : "/api/feed",
+        fn === "sw_member"
+          ? "/api/member"
+          : fn === "sw_gallery"
+            ? "/api/gallery"
+            : "/api/feed",
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -122,11 +127,7 @@ export function MarketProvider({
         member = result.data?.user ?? null;
       }
       if (member) {
-        const [home, chains] = await Promise.all([
-          request<Dashboard>("sw_dashboard"),
-          request<Dashboard["chains"]>("sw_chains"),
-        ]);
-        data = { ...home, chains };
+        data = await request<Dashboard>("sw_home");
       }
     } catch (e) {
       error = message(e);
@@ -146,6 +147,13 @@ export function MarketProvider({
       window.removeEventListener("focus", run);
     };
   }, [load]);
+  useEffect(() => {
+    if (!user) return;
+    const timer = setInterval(() => {
+      if (!document.hidden) void load();
+    }, 30000);
+    return () => clearInterval(timer);
+  }, [load, user]);
   function switchDemo(n: number) {
     try {
       sessionStorage.setItem("demo-member", String(n));

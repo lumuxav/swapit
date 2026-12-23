@@ -1,0 +1,35 @@
+"use client";
+import { client } from "./neon";
+import { useEffect, useState } from "react";
+const off = { value: false, photos: false, sms: false, verification: false };
+let config: Promise<typeof off> | undefined;
+export function useServices() {
+  const [flags, set] = useState(off);
+  useEffect(() => {
+    if (process.env.NEXT_PUBLIC_SWAPIT_DEMO === "1") return;
+    config ??= fetch("/api/services")
+      .then((r) => (r.ok ? r.json() : off))
+      .catch(() => off);
+    void config.then(set);
+  }, []);
+  return flags;
+}
+export async function service(
+  path: "value" | "photo" | "verification" | "sms",
+  data: Record<string, unknown>,
+) {
+  const token = (await client().auth.token()).data?.token;
+  if (!token) throw Error("Please log in again.");
+  const r = await fetch("/api/" + path, {
+    method: "POST",
+    headers: {
+      authorization: "Bearer " + token,
+      "content-type": "application/json",
+    },
+    body: JSON.stringify(data),
+    signal: AbortSignal.timeout(30000),
+  });
+  const result = await r.json();
+  if (!r.ok) throw Error(result.error || "Service unavailable.");
+  return result;
+}

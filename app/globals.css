@@ -1417,3 +1417,247 @@ footer a {
     display: none;
   }
 }
+.inboxIcon {
+  position: relative;
+  width: 36px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+}
+.inboxIcon i {
+  position: absolute;
+  top: 9px;
+  right: 5px;
+  width: 10px;
+  height: 10px;
+  background: #ffac31;
+  border-radius: 50%;
+  border: 1px solid white;
+}
+@media (max-width: 1020px) {
+  .top {
+    flex-wrap: wrap;
+    padding-top: 10px;
+    gap: 6px;
+  }
+  .top nav {
+    order: 3;
+    width: 100%;
+    justify-content: space-around;
+    height: 46px;
+  }
+}
+@media (max-width: 530px) {
+  .top .actions {
+    gap: 6px;
+  }
+  .top .identity {
+    max-width: 73px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    display: block;
+    padding: 11px 0;
+  }
+  .top .identity svg {
+    display: none;
+  }
+  .top .btn {
+    font-size: 12px;
+    padding: 5px 10px;
+    min-height: 44px;
+  }
+  .inboxIcon {
+    width: 27px;
+  }
+}
+@media (max-width: 380px) {
+  .top .btn svg {
+    display: none;
+  }
+  .top .identity {
+    max-width: 48px;
+  }
+  .top .actions {
+    gap: 5px;
+  }
+  .brand {
+    font-size: 20px;
+  }
+}
+.thumbs {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.thumbs:empty {
+  display: none;
+}
+.thumbs button {
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  flex-direction: column;
+  font-size: 12px;
+  min-height: 48px;
+  min-width: 52px;
+}
+.thumbs button[aria-pressed="true"] {
+  border-color: var(--green);
+}
+.thumbs img {
+  width: 72px;
+  height: 58px;
+  object-fit: cover;
+}
+.langToggle {
+  color: var(--green);
+  font-weight: 700;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.overline .langToggle {
+  min-height: 30px;
+  margin-left: 5px;
+}
+.exchangeCard {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.exchangeCard > div {
+  min-width: 0;
+}
+.exchangeCard > div + div {
+  border-left: 4px solid #f2a33a;
+  padding-left: 10px;
+}
+.exchangeCard small {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  margin-bottom: 5px;
+}
+.exchangeCard strong,
+.card .exchangeCard h3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  white-space: normal;
+  line-height: 1.38;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+  overflow: hidden;
+  min-height: 0;
+}
+.exchangeCard strong {
+  color: #0e5a66;
+}
+.card .price {
+  margin: 10px 0;
+  color: #41535b;
+}
+.fav,
+.refresh,
+.identity,
+.pills button {
+  min-width: 44px;
+  min-height: 44px;
+}
+@media (max-width: 650px) {
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .cardbody {
+    padding: 16px;
+  }
+  .card .meta {
+    font-size: 12px;
+  }
+  .card .price {
+    font-size: 14px;
+  }
+  .card .visual {
+    aspect-ratio: 1.95;
+  }
+  .card .exchangeCard h3,
+  .exchangeCard strong {
+    font-size: 16px;
+  }
+  .overline {
+    letter-spacing: 0.04em;
+  }
+  .hero h1 {
+    overflow-wrap: anywhere;
+  }
+  .top nav {
+    overflow-x: auto;
+    justify-content: space-around;
+  }
+  .top nav a {
+    min-height: 44px;
+  }
+}
+html[lang="lg"] .top nav {
+  gap: 12px;
+  overflow-x: auto;
+  justify-content: flex-start;
+}
+html[lang="lg"] .top nav a {
+  flex-shrink: 0;
+}
+html[lang="lg"] .btn,
+html[lang="lg"] .alt {
+  white-space: normal;
+  text-align: center;
+}
+html[lang="lg"] .hero h1 {
+  font-size: clamp(24px, 4vw, 48px);
+}
+@media (max-width: 940px) {
+  html[lang="lg"] .top .btn {
+    font-size: 11px;
+    max-width: 99px;
+  }
+  html[lang="lg"] .top .btn svg {
+    display: none;
+  }
+}
+:root {
+  --green: #0e5a66;
+  --accent: #f2a33a;
+  --ink: #15222b;
+  --muted: #5b6b76;
+  --line: #d6dfe4;
+}
+.memberLink strong,
+.leg,
+.stack h2,
+.cardbody,
+.panel h3,
+.panel strong,
+.stack h1 {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 360px) {
+  .overline {
+    flex-wrap: wrap;
+  }
+  .hero h1 {
+    font-size: 26px;
+  }
+  .overline .langToggle {
+    height: auto;
+    min-height: 24px;
+  }
+  .hero .intro {
+    min-width: 0;
+  }
+}

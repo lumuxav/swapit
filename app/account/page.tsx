@@ -1,21 +1,25 @@
 "use client";
+import { T } from "@/components/Language";
+
 import { useState } from "react";
 import { Area, Feedback, Private, useTask } from "@/components/Forms";
 import { useMarket } from "@/components/Market";
 import { nextPath, normalizePhone } from "@/lib/profile";
+import { Verification } from "@/components/Verification";
 import { AccountSafety } from "@/components/Safety";
 import Link from "next/link";
 export default function Account() {
   return (
     <Private>
       <Profile />
+      <Verification />
       <AccountSafety />
     </Private>
   );
 }
 function Profile() {
   const {
-      dashboard: { profile },
+      dashboard: { profile, moderator },
       user,
       signOut,
       request,
@@ -52,7 +56,22 @@ function Profile() {
         });
       }}
     >
-      <h1>My profile</h1>
+      <h1>
+        <T>My profile</T>
+      </h1>
+      <div className="facts">
+        <Link className="alt" href="/groups">
+          <T>Groups</T>
+        </Link>
+        <Link className="alt" href="/alerts">
+          <T>Alerts</T>
+        </Link>
+        {moderator && (
+          <Link className="alt" href="/admin">
+            Reports
+          </Link>
+        )}
+      </div>
       {profile?.status === "frozen" && (
         <div role="status" className="safety">
           Trading is paused while your account is under review.
@@ -60,7 +79,7 @@ function Profile() {
       )}
       {profile?.public_id && profile.status === "active" && (
         <Link className="alt" href={"/member/" + profile.public_id}>
-          View public profile
+          <T>View public profile</T>
         </Link>
       )}
       <p>
@@ -68,7 +87,7 @@ function Profile() {
         public profile. Leave out personal contact details.
       </p>
       <label>
-        Public name
+        <T>Public name</T>
         <input
           name="name"
           required
@@ -80,7 +99,7 @@ function Profile() {
       <Area value={profile?.area} />
       {!demo && (
         <label>
-          Private phone (optional)
+          <T>Private phone (optional)</T>
           <input
             name="phone"
             type="tel"
@@ -114,15 +133,19 @@ function Profile() {
         </span>
       </label>
       <Feedback error={error} />
-      {saved && <p role="status">Profile saved.</p>}
+      {saved && (
+        <p role="status">
+          <T>Profile saved.</T>
+        </p>
+      )}
       <button className="btn" disabled={busy}>
-        Save profile
+        <T>Save profile</T>
       </button>
       <Link className="alt" href="/swaps">
         Manage my listings and offers
       </Link>
       <button type="button" className="quiet" onClick={signOut}>
-        Log out
+        <T>Log out</T>
       </button>
     </form>
   );

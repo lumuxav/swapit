@@ -26,6 +26,7 @@ if (preview) {
     "migrations/001_phase1_neon.sql",
     "migrations/002_marketplace.sql",
     "migrations/003_profiles.sql",
+    "migrations/007_community.sql",
     "migrations/006_safety.sql",
     "migrations/005_matching.sql",
     "migrations/004_handovers.sql",

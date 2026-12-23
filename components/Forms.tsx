@@ -1,4 +1,6 @@
 "use client";
+import { T } from "@/components/Language";
+
 import { useMarket, actors } from "./Market";
 import { SUGGESTED_AREAS } from "@/lib/types";
 import Link from "next/link";
@@ -33,7 +35,7 @@ export function Feedback({ error }: { error: string }) {
 export function Area({ value }: { value?: string }) {
   return (
     <label>
-      Area
+      <T>Area</T>
       <input
         name="area"
         placeholder="e.g. Ntinda"
@@ -71,13 +73,13 @@ export function LoginPrompt({ next }: { next: string }) {
             className="btn"
             href={"/login?next=" + encodeURIComponent(next)}
           >
-            Log in
+            <T>Log in</T>
           </Link>
           <Link
             className="alt"
             href={"/signup?next=" + encodeURIComponent(next)}
           >
-            Create account
+            <T>Create account</T>
           </Link>
         </>
       )}
@@ -104,13 +106,15 @@ export function Private({
   if (profile && !dashboard.profile?.accepted_at)
     return (
       <div className="panel narrow stack">
-        <h2>Finish your profile</h2>
+        <h2>
+          <T>Finish your profile</T>
+        </h2>
         <p>Choose your public name and usual swap area before trading.</p>
         <Link
           className="btn"
           href={"/account?next=" + encodeURIComponent(next)}
         >
-          Set up profile
+          <T>Set up profile</T>
         </Link>
       </div>
     );

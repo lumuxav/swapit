@@ -1,4 +1,6 @@
 "use client";
+import { T } from "@/components/Language";
+
 import { Limit } from "@/components/Safety";
 import { useState, useEffect } from "react";
 import { useParams, useSearchParams, useRouter } from "next/navigation";
@@ -14,7 +16,7 @@ import { Spot, FairValue } from "@/components/Handover";
 import { MemberLink } from "@/components/Trust";
 import { useMarket } from "@/components/Market";
 import { Feedback, LoginPrompt, useTask } from "@/components/Forms";
-import { Favourite, Photo } from "@/components/ItemCard";
+import { Gallery } from "@/components/Gallery";
 import { formatUgx, formatPostedDate } from "@/lib/format";
 import { matchScore } from "@/lib/matching";
 import { message } from "@/lib/profile";
@@ -48,13 +50,13 @@ export default function Detail() {
     <div className="inner">
       <Link href="/" className="back">
         <ArrowLeft size={16} />
-        Explore listings
+        <T>Explore listings</T>
       </Link>
       {problem ? (
         <div className="empty">
           <p>{problem}</p>
           <button className="alt" onClick={() => retry((n) => n + 1)}>
-            Refresh
+            <T>Refresh</T>
           </button>
         </div>
       ) : !item ? (
@@ -62,15 +64,17 @@ export default function Detail() {
       ) : (
         <div className="details">
           <section className="stack">
-            <div className="visual large">
-              <Photo item={item} />
-              <Favourite id={id} />
-            </div>
+            <Gallery key={item.id} item={item} />
             <div className="safety">
               <ShieldCheck />
               <span>
-                Inspect both items in a busy public place. Never send a deposit.{" "}
-                <Link href="/privacy">Safety guide</Link>
+                <T>
+                  Inspect both items in a busy public place. Never send a
+                  deposit.
+                </T>{" "}
+                <Link href="/privacy">
+                  <T>Safety guide</T>
+                </Link>
               </span>
             </div>
           </section>
@@ -91,21 +95,22 @@ export default function Detail() {
                 {item.area}
               </span>
             </div>
+            {item.shared_group && <span className="tag">In your group</span>}
             <MemberLink item={item} />
             <div className="wants">
               <ArrowRightLeft size={22} />
               <span>
-                Wants <strong>{item.wants || "Offers"}</strong>
+                <T>Wants</T> <strong>{item.wants || "Offers"}</strong>
               </span>
             </div>
             <p className="copy">{item.description}</p>
             {mine ? (
               <>
                 <Link className="btn" href={"/post?edit=" + id}>
-                  Edit listing
+                  <T>Edit listing</T>
                 </Link>
                 <Link className="alt" href="/swaps">
-                  Manage offers
+                  <T>Manage offers</T>
                 </Link>
               </>
             ) : !user ? (
@@ -161,10 +166,12 @@ function Offer({ item }: { item: Listing }) {
             });
           }}
         >
-          <h3>Propose a swap</h3>
+          <h3>
+            <T>Propose a swap</T>
+          </h3>
           <Limit />
           <label>
-            Your item
+            <T>Your item</T>
             <select
               value={selected}
               onChange={(e) => setSelected(e.target.value)}
@@ -183,7 +190,7 @@ function Offer({ item }: { item: Listing }) {
           <FairValue key={selected} mine={current} item={item} />
           <Spot area={item.area} />
           <label>
-            Message (optional)
+            <T>Message (optional)</T>
             <textarea
               name="note"
               maxLength={300}
@@ -193,7 +200,7 @@ function Offer({ item }: { item: Listing }) {
           </label>
           <button disabled={busy} className="btn">
             <ArrowRightLeft size={18} />
-            Send proposal
+            <T>Send proposal</T>
           </button>
           <Link className="quiet" href={"/post?offer=" + item.id}>
             List a different item to offer
@@ -207,7 +214,7 @@ function Offer({ item }: { item: Listing }) {
         <details>
           <summary>
             <Flag size={16} />
-            Report listing
+            <T>Report listing</T>
           </summary>
           <form
             className="stack"
@@ -224,11 +231,11 @@ function Offer({ item }: { item: Listing }) {
             }}
           >
             <label>
-              Reason
+              <T>Reason</T>
               <textarea name="reason" minLength={3} maxLength={300} required />
             </label>
             <button className="alt" disabled={busy}>
-              Send report
+              <T>Send report</T>
             </button>
           </form>
         </details>

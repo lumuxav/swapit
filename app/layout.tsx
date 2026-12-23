@@ -1,8 +1,10 @@
+import { T } from "@/components/Language";
 import type { Metadata } from "next";
 import "@fontsource-variable/plus-jakarta-sans";
 import "./globals.css";
 import { MarketProvider } from "@/components/Market";
 import { SiteHeader } from "@/components/SiteHeader";
+import { LanguageProvider, Switch } from "@/components/Language";
 import Link from "next/link";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -18,19 +20,24 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
-        <MarketProvider demo={process.env.NEXT_PUBLIC_SWAPIT_DEMO === "1"}>
-          <SiteHeader />
-          <main className="wrap">{children}</main>
-          <footer>
-            <div className="wrap">
-              <span>
-                SwapIt Uganda · Meet in public and inspect both items before
-                trading.
-              </span>
-              <Link href="/privacy">Privacy & safety</Link>
-            </div>
-          </footer>
-        </MarketProvider>
+        <LanguageProvider>
+          <MarketProvider demo={process.env.NEXT_PUBLIC_SWAPIT_DEMO === "1"}>
+            <SiteHeader />
+            <main className="wrap">{children}</main>
+            <footer>
+              <div className="wrap">
+                <span>
+                  SwapIt Uganda · Meet in public and inspect both items before
+                  trading.
+                </span>
+                <Switch />
+                <Link href="/privacy">
+                  <T>Privacy & safety</T>
+                </Link>
+              </div>
+            </footer>
+          </MarketProvider>
+        </LanguageProvider>
       </body>
     </html>
   );

@@ -1,4 +1,7 @@
 "use client";
+import { T } from "@/components/Language";
+
+import { useLanguage } from "./Language";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -7,11 +10,13 @@ import {
   Compass,
   Plus,
   UserRound,
+  Bell,
   Repeat2,
   RefreshCw,
 } from "lucide-react";
 import { useMarket, actors } from "./Market";
 export function SiteHeader() {
+  const { t } = useLanguage();
   const path = usePathname();
   const { demo, who, user, switchDemo, problem, refresh, dashboard } =
     useMarket();
@@ -64,7 +69,7 @@ export function SiteHeader() {
                 className={path === url ? "active" : ""}
               >
                 <Icon size={18} />
-                {name}
+                {t(name)}
                 {url === "/swaps" && incoming > 0 ? (
                   <b className="bubble">{incoming}</b>
                 ) : null}
@@ -73,8 +78,14 @@ export function SiteHeader() {
           </nav>
           <div className="actions">
             <Link className="btn" href="/post">
-              <Plus size={18} /> Post item
+              <Plus size={18} /> <T>Post item</T>
             </Link>
+            {user && (
+              <Link className="inboxIcon" aria-label="Alerts" href="/alerts">
+                <Bell size={19} />
+                {dashboard.alerts.some((n) => !n.seen) && <i />}
+              </Link>
+            )}
             <Link href={user ? "/account" : "/login"} className="identity">
               <UserRound size={19} />
               {user
@@ -83,7 +94,7 @@ export function SiteHeader() {
                     user.name ||
                     "Account"
                   ).split(" ")[0]
-                : "Log in"}
+                : t("Log in")}
             </Link>
           </div>
         </div>
@@ -93,7 +104,7 @@ export function SiteHeader() {
           {problem}{" "}
           <button onClick={refresh}>
             <RefreshCw size={15} />
-            Retry
+            <T>Retry</T>
           </button>
         </div>
       )}

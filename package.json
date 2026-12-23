@@ -13,8 +13,10 @@
     "smoke": "node scripts/smoke.mjs"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1196.0",
     "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
     "@neon/neon-js": "^0.10.3",
+    "@neondatabase/serverless": "^1.2.2",
     "lucide-react": "^1.95.0",
     "next": "^15.5.0",
     "react": "^19.0.0",

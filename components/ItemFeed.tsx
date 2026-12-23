@@ -1,4 +1,6 @@
 "use client";
+import { T } from "@/components/Language";
+
 import { useEffect, useState } from "react";
 import {
   Search,
@@ -26,6 +28,7 @@ import {
 import { ItemCard, Sample } from "./ItemCard";
 import { message } from "@/lib/profile";
 import { useMarket } from "./Market";
+import { useLanguage, Switch } from "./Language";
 import Link from "next/link";
 
 const icons = [
@@ -39,6 +42,7 @@ const icons = [
   Shapes,
 ];
 export function ItemFeed({ bookmarks = false }: { bookmarks?: boolean }) {
+  const { t } = useLanguage();
   const { ready, request, saved, refresh } = useMarket();
   const [term, setTerm] = useState(""),
     [area, setArea] = useState(""),
@@ -104,12 +108,17 @@ export function ItemFeed({ bookmarks = false }: { bookmarks?: boolean }) {
           <section className="hero">
             <div className="intro">
               <div className="overline">
-                <i /> UGANDA’S SWAP MARKET
+                <i /> {t("UGANDA’S SWAP MARKET")} <Switch />
               </div>
               <h1>
-                Swap more. <em>Spend less.</em>
+                <T>Swap more.</T>{" "}
+                <em>
+                  <T>Spend less.</T>
+                </em>
               </h1>
-              <p>Trade what you have for what you want, close to home.</p>
+              <p>
+                <T>Trade what you have for what you want, close to home.</T>
+              </p>
               <form
                 className="search"
                 onSubmit={(e) => {
@@ -125,7 +134,7 @@ export function ItemFeed({ bookmarks = false }: { bookmarks?: boolean }) {
                   <Search size={20} />
                   <input
                     type="search"
-                    placeholder="Search items or wants"
+                    placeholder={t("Search items or wants")}
                     aria-label="Search items and wants"
                     value={term}
                     maxLength={100}
@@ -139,7 +148,7 @@ export function ItemFeed({ bookmarks = false }: { bookmarks?: boolean }) {
                   <MapPin size={19} />
                   <input
                     aria-label="Filter by area"
-                    placeholder="All areas"
+                    placeholder={t("All areas")}
                     value={area}
                     list="places"
                     onChange={(e) => {
@@ -156,7 +165,9 @@ export function ItemFeed({ bookmarks = false }: { bookmarks?: boolean }) {
                 </datalist>
                 <button className="btn" aria-label="Search listings">
                   <Search size={19} />
-                  <span>Search</span>
+                  <span>
+                    <T>Search</T>
+                  </span>
                 </button>
               </form>
             </div>
@@ -201,7 +212,7 @@ export function ItemFeed({ bookmarks = false }: { bookmarks?: boolean }) {
                   }}
                 >
                   <Icon size={17} />
-                  {c || "All items"}
+                  {t(c || "All items")}
                 </button>
               );
             })}
@@ -211,17 +222,19 @@ export function ItemFeed({ bookmarks = false }: { bookmarks?: boolean }) {
       <section id="explore">
         <div className="sectionhead">
           <h2>
-            {bookmarks
-              ? "Saved items"
-              : area || term
-                ? "Search results"
-                : category || "Latest listings"}
+            {t(
+              bookmarks
+                ? "Saved items"
+                : area || term
+                  ? "Search results"
+                  : category || "Latest listings",
+            )}
           </h2>
           <div className="actions">
             {(category || term || area) && (
               <button className="clear" onClick={clear}>
                 <X size={16} />
-                Reset
+                <T>Reset</T>
               </button>
             )}
             <button
@@ -244,9 +257,15 @@ export function ItemFeed({ bookmarks = false }: { bookmarks?: boolean }) {
                   setPage(0);
                 }}
               >
-                <option value="new">Newest first</option>
-                <option value="low">Lowest value</option>
-                <option value="high">Highest value</option>
+                <option value="new">
+                  <T>Newest first</T>
+                </option>
+                <option value="low">
+                  <T>Lowest value</T>
+                </option>
+                <option value="high">
+                  <T>Highest value</T>
+                </option>
               </select>
             </label>
           </div>
@@ -264,7 +283,7 @@ export function ItemFeed({ bookmarks = false }: { bookmarks?: boolean }) {
           <div className="empty" role="alert">
             <p>{err}</p>
             <button className="btn" onClick={() => setKey((n) => n + 1)}>
-              Try again
+              <T>Try again</T>
             </button>
           </div>
         ) : items.length ? (
@@ -280,21 +299,25 @@ export function ItemFeed({ bookmarks = false }: { bookmarks?: boolean }) {
                 <Heart />
                 <h3>No saved items available</h3>
                 <Link className="btn" href="/">
-                  Explore listings
+                  <T>Explore listings</T>
                 </Link>
               </>
             ) : term || category || area ? (
               <>
-                <h3>No matching listings</h3>
+                <h3>
+                  <T>No matching listings</T>
+                </h3>
                 <button className="btn" onClick={clear}>
-                  Show all items
+                  <T>Show all items</T>
                 </button>
               </>
             ) : (
               <>
-                <h3>No open listings yet</h3>
+                <h3>
+                  <T>No open listings yet</T>
+                </h3>
                 <Link className="btn" href="/post">
-                  Post an item
+                  <T>Post an item</T>
                 </Link>
               </>
             )}
@@ -303,14 +326,14 @@ export function ItemFeed({ bookmarks = false }: { bookmarks?: boolean }) {
         {(page > 0 || items.length > 12) && (
           <div className="pager">
             <button disabled={!page} onClick={() => flip(page - 1)}>
-              Previous
+              <T>Previous</T>
             </button>
             Page {page + 1}
             <button
               disabled={items.length <= 12}
               onClick={() => flip(page + 1)}
             >
-              Next
+              <T>Next</T>
             </button>
           </div>
         )}

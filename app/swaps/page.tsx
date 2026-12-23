@@ -1,6 +1,8 @@
 "use client";
+import { T, useLanguage } from "@/components/Language";
+
 import { Report } from "@/components/Safety";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { ArrowRightLeft, MapPin, RefreshCw, Send, Star } from "lucide-react";
 import { useMarket } from "@/components/Market";
@@ -24,6 +26,7 @@ function Dashboard() {
     request,
   } = useMarket();
   const { error, busy, run } = useTask();
+  const { t: translate } = useLanguage();
   const [tab, setTab] = useState("Current");
   const cycles = chains.filter(
     (c) => ["pending", "accepted"].includes(c.status) === (tab === "Current"),
@@ -31,18 +34,14 @@ function Dashboard() {
   const entries = swaps.filter(
     (s) => ["pending", "accepted"].includes(s.status) === (tab === "Current"),
   );
-  useEffect(() => {
-    const timer = setInterval(() => {
-      if (!document.hidden) void refresh();
-    }, 30000);
-    return () => clearInterval(timer);
-  }, [refresh]);
   return (
     <div className="inner">
       <div className="sectionhead">
-        <h1>My swaps</h1>
+        <h1>
+          <T>My swaps</T>
+        </h1>
         <button className="alt" onClick={refresh}>
-          <RefreshCw size={16} /> Refresh
+          <RefreshCw size={16} /> <T>Refresh</T>
         </button>
       </div>
       <div className="dashboard">
@@ -50,11 +49,11 @@ function Dashboard() {
           <div className="pills">
             {["Current", "History"].map((t) => (
               <button
-                key={t}
+                key={translate(t)}
                 className={tab === t ? "selected" : ""}
                 onClick={() => setTab(t)}
               >
-                {t}
+                {translate(t)}
               </button>
             ))}
           </div>
@@ -71,13 +70,15 @@ function Dashboard() {
                   : "No previous swaps"}
               </h3>
               <Link className="btn" href="/">
-                Find a swap
+                <T>Find a swap</T>
               </Link>
             </div>
           )}
         </section>
         <aside className="panel stack">
-          <h2>My listings</h2>
+          <h2>
+            <T>My listings</T>
+          </h2>
           {!items.length && <p>Post something you’d like to trade.</p>}
           {items.map((i) => (
             <div key={i.id} className="listing">
@@ -88,8 +89,12 @@ function Dashboard() {
                 <strong>{i.title}</strong>
                 {i.status === "open" ? (
                   <div className="links">
-                    <Link href={"/item/" + i.id}>View</Link>
-                    <Link href={"/post?edit=" + i.id}>Edit</Link>
+                    <Link href={"/item/" + i.id}>
+                      <T>View</T>
+                    </Link>
+                    <Link href={"/post?edit=" + i.id}>
+                      <T>Edit</T>
+                    </Link>
                     <button
                       disabled={busy}
                       onClick={() => {
@@ -104,7 +109,7 @@ function Dashboard() {
                           });
                       }}
                     >
-                      Close
+                      <T>Close</T>
                     </button>
                   </div>
                 ) : (
@@ -203,13 +208,15 @@ function Trade({ swap: s }: { swap: Swap }) {
       {s.status === "pending" &&
         (s.outgoing ? (
           <div className="actions">
-            <small>Awaiting a reply</small>
+            <small>
+              <T>Awaiting a reply</T>
+            </small>
             <button
               className="alt"
               disabled={busy}
               onClick={() => act("cancel")}
             >
-              Withdraw
+              <T>Withdraw</T>
             </button>
           </div>
         ) : (
@@ -219,20 +226,22 @@ function Trade({ swap: s }: { swap: Swap }) {
               disabled={busy}
               onClick={() => act("accept")}
             >
-              Accept
+              <T>Accept</T>
             </button>
             <button
               className="alt"
               disabled={busy}
               onClick={() => act("decline")}
             >
-              Decline
+              <T>Decline</T>
             </button>
           </div>
         ))}
       {s.status === "accepted" && !s.disputed && (
         <>
-          <h4>Private messages</h4>
+          <h4>
+            <T>Private messages</T>
+          </h4>
           <div className="messages" aria-live="polite">
             {s.messages.length ? (
               s.messages.map((m) => (
@@ -288,7 +297,7 @@ function Trade({ swap: s }: { swap: Swap }) {
                   className="btn"
                   onClick={() => act("confirm")}
                 >
-                  Confirm handover
+                  <T>Confirm handover</T>
                 </button>
                 {!s.partnerConfirmed && (
                   <button
@@ -296,7 +305,7 @@ function Trade({ swap: s }: { swap: Swap }) {
                     disabled={busy}
                     onClick={() => act("cancel")}
                   >
-                    Cancel swap
+                    <T>Cancel swap</T>
                   </button>
                 )}
               </div>
