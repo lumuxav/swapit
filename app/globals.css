@@ -1234,3 +1234,132 @@ footer a {
     max-width: 100%;
   }
 }
+.facts,
+.badge,
+.stars,
+.memberHeading,
+.memberLink,
+.reviewStars {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.badge,
+.stars {
+  font-weight: 700;
+  font-size: 13px;
+  gap: 5px;
+  width: fit-content;
+}
+.badge {
+  background: var(--mint);
+  color: var(--green);
+  padding: 5px 9px;
+  border-radius: 24px;
+}
+.level1 {
+  background: #e8eeee;
+  color: #435953;
+}
+.stars svg,
+.reviewStars svg {
+  color: #ce7d07;
+}
+.memberLink,
+.memberHero {
+  border-radius: 18px;
+  color: var(--ink);
+  background: #eff8f5;
+  border: 1px solid #d4e8e1;
+  padding: 15px;
+  overflow-wrap: anywhere;
+}
+.memberLink {
+  display: grid;
+  grid-template-columns: 42px 1fr auto;
+  gap: 12px;
+}
+.memberLink:hover {
+  border-color: var(--green);
+}
+.memberLink .facts {
+  margin-top: 6px;
+  gap: 8px;
+}
+.monogram {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  background: #095747;
+  color: white;
+  font-weight: 800;
+  font-size: 20px;
+  border-radius: 50%;
+}
+.memberHero {
+  padding: clamp(18px, 4vw, 38px);
+  background: linear-gradient(112deg, #edf8f3, #faf9f0);
+}
+.memberHeading {
+  gap: 20px;
+}
+.memberHeading .monogram {
+  width: 74px;
+  height: 74px;
+  font-size: 32px;
+}
+.memberHeading h1 {
+  margin: 6px 0;
+  font-size: clamp(23px, 4vw, 34px);
+}
+.memberHeading .alt {
+  margin-left: auto;
+}
+.memberStats {
+  display: flex;
+  gap: 18px 35px;
+  padding: 17px 0;
+  flex-wrap: wrap;
+  border-block: 1px solid #d1e4db;
+  color: var(--muted);
+  font-size: 13px;
+}
+.memberStats strong {
+  display: block;
+  font-size: 20px;
+  color: var(--ink);
+  min-height: 30px;
+}
+.memberStats .stars {
+  font-size: 16px;
+  min-height: 30px;
+}
+.profileItems {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+}
+.reviewStars button {
+  width: 44px;
+  height: 44px;
+}
+@media (max-width: 520px) {
+  .memberHeading .alt {
+    margin: 0;
+  }
+  .memberHeading {
+    gap: 12px;
+  }
+  .memberHeading .monogram {
+    width: 48px;
+    height: 48px;
+    font-size: 21px;
+  }
+  .memberStats {
+    column-gap: 16px;
+  }
+  .memberLink {
+    padding: 10px;
+    gap: 7px;
+  }
+}

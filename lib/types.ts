@@ -37,6 +37,9 @@ export const categories = [
   "Other",
 ];
 export type Listing = {
+  member_id?: string;
+  verification_level?: number;
+  completed_swaps?: number;
   id: string;
   title: string;
   description: string | null;
@@ -53,12 +56,17 @@ export type Listing = {
   rating?: number | null;
 };
 export type Profile = {
+  public_id: string;
+  verification_level: number;
+  completed_swaps: number;
+  status: string;
   display_name: string;
   area: string;
   phone: string | null;
   accepted_at: string | null;
 };
 export type Swap = {
+  member_id?: string;
   id: string;
   outgoing: boolean;
   status: "pending" | "accepted" | "declined" | "cancelled" | "completed";
@@ -87,4 +95,16 @@ export const browseArgs = {
   p_offset: 0,
   p_id: null,
   p_ids: null,
+};
+export type PublicMember = {
+  id: string;
+  display_name: string;
+  area: string;
+  verification_level: number;
+  completed_swaps: number;
+  rating_count: number;
+  avg_rating: number | null;
+  reviews: { stars: number; comment: string | null }[];
+  open_count: number;
+  items: Listing[];
 };

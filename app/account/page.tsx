@@ -47,8 +47,14 @@ function Profile() {
       }}
     >
       <h1>My profile</h1>
+      {profile?.public_id && profile.status === "active" && (
+        <Link className="alt" href={"/member/" + profile.public_id}>
+          View public profile
+        </Link>
+      )}
       <p>
-        Your display name appears on listings. Only share your general area.
+        Your name, general area, swap count and ratings will appear on your
+        public profile. Leave out personal contact details.
       </p>
       <label>
         Public name

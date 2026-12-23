@@ -115,6 +115,7 @@ function Dashboard() {
 function Trade({ swap: s }: { swap: Swap }) {
   const { request, refresh } = useMarket(),
     { error, busy, run } = useTask();
+  const [rating, setRating] = useState(0);
   const [text, setText] = useState("");
   function act(action: string) {
     if (
@@ -144,7 +145,12 @@ function Trade({ swap: s }: { swap: Swap }) {
       <div className="meta">
         <span className="tag">{s.status}</span>
         <strong>
-          {s.outgoing ? "To" : "From"} {s.name}
+          {s.outgoing ? "To" : "From"}{" "}
+          {s.member_id ? (
+            <Link href={"/member/" + s.member_id}>{s.name}</Link>
+          ) : (
+            s.name
+          )}
         </strong>
       </div>
       <h3 className="exchange">
@@ -264,24 +270,46 @@ function Trade({ swap: s }: { swap: Swap }) {
         (s.stars ? (
           <p>You rated this swap {s.stars}/5.</p>
         ) : (
-          <div className="actions">
-            Rate swap{" "}
-            {[1, 2, 3, 4, 5].map((n) => (
-              <button
-                key={n}
-                disabled={busy}
-                aria-label={"Rate " + n + " stars"}
-                onClick={() =>
-                  run(async () => {
-                    await request("sw_rate", { p_swap: s.id, p_stars: n });
-                    await refresh();
-                  })
-                }
-              >
-                <Star size={19} />
-              </button>
-            ))}
-          </div>
+          <form
+            className="stack"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const data = new FormData(e.currentTarget);
+              void run(async () => {
+                await request("sw_review", {
+                  p_swap: s.id,
+                  p_stars: rating,
+                  p_comment: data.get("comment"),
+                });
+                await refresh();
+              });
+            }}
+          >
+            <div className="reviewStars" role="group" aria-label="Rate swap">
+              {[1, 2, 3, 4, 5].map((n) => (
+                <button
+                  type="button"
+                  key={n}
+                  aria-label={"Rate " + n + " stars"}
+                  aria-pressed={n === rating}
+                  onClick={() => setRating(n)}
+                >
+                  <Star fill={n <= rating ? "currentColor" : "none"} />
+                </button>
+              ))}
+            </div>
+            <label>
+              Public review (optional)
+              <textarea
+                name="comment"
+                maxLength={240}
+                placeholder="How did the swap go? Leave out personal details."
+              />
+            </label>
+            <button className="btn" disabled={!rating || busy}>
+              Publish rating
+            </button>
+          </form>
         ))}
       <Feedback error={error} />
     </article>

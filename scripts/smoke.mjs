@@ -73,6 +73,8 @@ try {
   await see("No active proposals");
   await button("History").click();
   await button("Rate 5 stars").click();
+  await page.getByLabel("Public review (optional)").fill("Quick and fair.");
+  await button("Publish rating").click();
   await see("You rated this swap 5/5.");
   console.log("Reservation, chat, handover by both parties and rating passed");
   await link("Post item").click();

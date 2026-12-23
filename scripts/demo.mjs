@@ -25,6 +25,7 @@ if (preview) {
     "scripts/preview-runtime.mjs",
     "migrations/001_phase1_neon.sql",
     "migrations/002_marketplace.sql",
+    "migrations/003_profiles.sql",
   ]) {
     await copyFile(join(root, name), join(dir, name.split("/")[1]));
   }

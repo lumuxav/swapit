@@ -84,19 +84,23 @@ export function MarketProvider({
   const request = useCallback(
     async <T,>(fn: string, args: Record<string, unknown> = {}): Promise<T> => {
       if (demo) return previewRequest<T>(who, fn, args);
-      if (fn !== "sw_browse" || user) {
+      const guestRead = fn === "sw_browse" || fn === "sw_member";
+      if (!guestRead || user) {
         try {
           return await rpc<T>(fn, args);
         } catch (e) {
-          if (fn !== "sw_browse") throw e;
+          if (!guestRead) throw e;
         }
       }
-      const res = await fetch("/api/feed", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(args),
-        signal: AbortSignal.timeout(22000),
-      });
+      const res = await fetch(
+        fn === "sw_member" ? "/api/member" : "/api/feed",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(args),
+          signal: AbortSignal.timeout(22000),
+        },
+      );
       const result = await res.json();
       if (!res.ok) throw Error(result.error || "Unable to load listings.");
       return result.data as T;

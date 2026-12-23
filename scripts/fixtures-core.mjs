@@ -109,6 +109,8 @@ export async function seed(db, migrations) {
 }
 const actions = {
   sw_dashboard: [],
+  sw_member: ["id", "offset"],
+  sw_review: ["swap", "stars", "comment"],
   sw_browse: ["term", "area", "category", "offset", "id", "ids", "sort"],
   sw_save_item: [
     "id",

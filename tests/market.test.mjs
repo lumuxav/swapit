@@ -136,3 +136,29 @@ test("profile, photo limits and search beyond first 50", async () => {
   assert.equal((await browse({ p_term: "ukulele" })).length, 1);
   assert.equal((await browse({})).length, 13);
 });
+test("public profile never reveals phone or auth ID, only participants can review once", async () => {
+  const member = await call(1, "dashboard");
+  assert.equal(member.profile.completed_swaps, 1);
+  const p_id = member.profile.public_id;
+  const lookup = () => call(0, "member", { p_id, p_offset: 0 });
+  assert.notEqual(p_id, id(1));
+  assert.equal(await call(0, "member", { p_id: id(1), p_offset: 0 }), null);
+  const p_swap = member.swaps.find((s) => s.status === "completed").id;
+  const review = (who, p_comment) =>
+    call(who, "review", { p_swap, p_stars: 4, p_comment });
+  await assert.rejects(review(3, "Great"));
+  await assert.rejects(review(2, "Call 0770 123 456"));
+  await review(2, "Great");
+  await assert.rejects(review(2, "Again"));
+  const m = await lookup();
+  assert.equal(m.avg_rating, 4);
+  assert.deepEqual(m.reviews, [{ stars: 4, comment: "Great" }]);
+  assert.ok(
+    !JSON.stringify(m).includes(id(1)) &&
+      !JSON.stringify(m).includes("256700000000"),
+  );
+  assert.equal(
+    m.items.every((i) => i.member_id === p_id),
+    true,
+  );
+});

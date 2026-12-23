@@ -8,8 +8,8 @@ import {
   ArrowRightLeft,
   ShieldCheck,
   Flag,
-  Star,
 } from "lucide-react";
+import { MemberLink } from "@/components/Trust";
 import { useMarket } from "@/components/Market";
 import { Feedback, LoginPrompt, useTask } from "@/components/Forms";
 import { Favourite, Photo } from "@/components/ItemCard";
@@ -86,15 +86,10 @@ export default function Detail() {
             <div className="meta">
               <span>
                 <MapPin size={17} />
-                {item.area} · {item.member}
+                {item.area}
               </span>
-              {item.rating && (
-                <span>
-                  <Star size={14} />
-                  {item.rating}/5
-                </span>
-              )}
             </div>
+            <MemberLink item={item} />
             <div className="wants">
               <ArrowRightLeft size={22} />
               <span>

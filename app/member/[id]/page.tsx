@@ -1,0 +1,148 @@
+"use client";
+import { useState, useEffect } from "react";
+import { useParams } from "next/navigation";
+import Link from "next/link";
+import { ArrowLeft, MapPin, Star } from "lucide-react";
+import { Badge, Stars } from "@/components/Trust";
+import { ItemCard } from "@/components/ItemCard";
+import { useMarket } from "@/components/Market";
+import { message } from "@/lib/profile";
+import type { PublicMember } from "@/lib/types";
+export default function Member() {
+  const { id } = useParams<{ id: string }>();
+  return <Page key={id} id={id} />;
+}
+function Page({ id }: { id: string }) {
+  const { ready, request, dashboard } = useMarket();
+  const [member, setMember] = useState<PublicMember | null>(null),
+    [error, setError] = useState(""),
+    [offset, setOffset] = useState(0),
+    [key, retry] = useState(0);
+  useEffect(() => {
+    if (!ready) return;
+    let live = true;
+    setMember(null);
+    setError("");
+    request<PublicMember | null>("sw_member", { p_id: id, p_offset: offset })
+      .then((m) => {
+        if (live) {
+          setMember(m);
+          if (!m) setError("This member profile is unavailable.");
+        }
+      })
+      .catch((e) => {
+        if (live) setError(message(e));
+      });
+    return () => {
+      live = false;
+    };
+  }, [id, request, ready, offset, key]);
+  const me = dashboard.profile?.public_id === id;
+  return (
+    <div className="inner stack">
+      <Link className="back" href="/">
+        <ArrowLeft size={16} />
+        Explore listings
+      </Link>
+      {error ? (
+        <div className="empty" role="alert">
+          {error}
+          <button className="alt" onClick={() => retry(key + 1)}>
+            Retry
+          </button>
+        </div>
+      ) : !member ? (
+        <div className="empty">Loading profile…</div>
+      ) : (
+        <>
+          <section className="memberHero stack">
+            <div className="memberHeading">
+              <span className="monogram">
+                {member.display_name.charAt(0).toUpperCase()}
+              </span>
+              <div>
+                <Badge level={member.verification_level} />
+                <h1>{member.display_name}</h1>
+                <div className="facts">
+                  <MapPin size={16} />
+                  {member.area}
+                </div>
+              </div>
+              {me && (
+                <Link className="alt" href="/account">
+                  Edit profile
+                </Link>
+              )}
+            </div>
+            <div className="memberStats">
+              <div>
+                <strong>{member.completed_swaps}</strong>Completed swaps
+              </div>
+              <div>
+                <strong>{member.open_count}</strong>Open listings
+              </div>
+              <div>
+                <strong>
+                  <Stars value={member.avg_rating} />
+                </strong>
+                {member.rating_count}{" "}
+                {member.rating_count === 1 ? "review" : "reviews"}
+              </div>
+            </div>
+            <small>
+              {member.verification_level === 1
+                ? "This member’s identity has not been checked. "
+                : ""}
+              Meet in public and check both items before you confirm.
+            </small>
+          </section>
+          <h2>Open listings</h2>
+          {member.items.length ? (
+            <div className="grid profileItems">
+              {member.items.map((i) => (
+                <ItemCard key={i.id} item={i} />
+              ))}
+            </div>
+          ) : (
+            <p>No open listings yet.</p>
+          )}
+          {(offset > 0 || member.open_count > 6) && (
+            <div className="pager">
+              <button disabled={!offset} onClick={() => setOffset(offset - 6)}>
+                Previous
+              </button>
+              {offset / 6 + 1}
+              <button
+                disabled={offset + 6 >= member.open_count}
+                onClick={() => setOffset(offset + 6)}
+              >
+                Next
+              </button>
+            </div>
+          )}
+          <h2>Recent reviews</h2>
+          {!member.reviews.length && (
+            <div className="empty">
+              Members can leave a review after a completed swap.
+            </div>
+          )}
+          {member.reviews.map((r, i) => (
+            <article key={i} className="panel stack">
+              <div className="stars" aria-label={r.stars + " stars"}>
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <Star
+                    key={n}
+                    size={17}
+                    fill={n <= r.stars ? "currentColor" : "none"}
+                  />
+                ))}
+                <span>Completed swap</span>
+              </div>
+              {r.comment && <p>{r.comment}</p>}
+            </article>
+          ))}
+        </>
+      )}
+    </div>
+  );
+}
