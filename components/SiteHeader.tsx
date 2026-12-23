@@ -15,9 +15,11 @@ export function SiteHeader() {
   const path = usePathname();
   const { demo, who, user, switchDemo, problem, refresh, dashboard } =
     useMarket();
-  const incoming = dashboard.swaps.filter(
-    (s) => s.status === "pending" && !s.outgoing,
-  ).length;
+  const incoming =
+    dashboard.swaps.filter((s) => s.status === "pending" && !s.outgoing)
+      .length +
+    dashboard.chains.filter((c) => c.status === "pending" && !c.approved)
+      .length;
   return (
     <>
       {demo && (
@@ -51,6 +53,7 @@ export function SiteHeader() {
             {(
               [
                 ["/", "Explore", Compass],
+                ["/matches", "Matches", ArrowRightLeft],
                 ["/saved", "Saved", Heart],
                 ["/swaps", "My swaps", Repeat2],
               ] as const

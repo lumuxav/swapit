@@ -1,7 +1,7 @@
 export function nextPath(raw: string | null) {
   if (
     !raw ||
-    !/^\/(post|swaps|account|item\/[0-9a-f-]{36}|saved)(\?[a-z0-9=&-]+)?$/i.test(
+    !/^\/(post|swaps|matches|account|item\/[0-9a-f-]{36}|saved)(\?[a-z0-9=&-]+)?$/i.test(
       raw,
     )
   )

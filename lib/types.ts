@@ -87,11 +87,17 @@ export type Swap = {
   messages: { id: number; body: string; sent_at: string; mine: boolean }[];
 };
 export type Dashboard = {
+  chains: Chain[];
   profile: Profile | null;
   items: Listing[];
   swaps: Swap[];
 };
-export const blank: Dashboard = { profile: null, items: [], swaps: [] };
+export const blank: Dashboard = {
+  profile: null,
+  items: [],
+  swaps: [],
+  chains: [],
+};
 export const browseArgs = {
   p_term: "",
   p_area: "",
@@ -112,4 +118,22 @@ export type PublicMember = {
   reviews: { stars: number; comment: string | null }[];
   open_count: number;
   items: Listing[];
+};
+export type Chain = {
+  id: string;
+  status: string;
+  approved: boolean;
+  confirmed: boolean;
+  code: string;
+  confirmations: number;
+  approvals: number;
+  place: string;
+  legs: {
+    name: string;
+    mine: boolean;
+    member_id: string;
+    give: string;
+    receive: string;
+    value: number;
+  }[];
 };

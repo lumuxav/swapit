@@ -109,6 +109,10 @@ export async function seed(db, migrations) {
 }
 const actions = {
   sw_dashboard: [],
+  sw_catalog: ["after"],
+  sw_chain_start: ["first", "second", "third", "place"],
+  sw_chain_act: ["chain", "action", "code"],
+  sw_chains: [],
   sw_decide: ["swap", "action", "code"],
   sw_propose: ["offer", "want", "place", "note", "amount", "payer"],
   sw_share: ["enabled"],

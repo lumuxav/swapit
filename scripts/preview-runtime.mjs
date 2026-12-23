@@ -2,7 +2,7 @@
 import { PGlite } from "./index.js";
 import { seed, run } from "./fixtures-core.mjs";
 async function connect() {
-  const db = new PGlite("idb://swapit-preview-v4");
+  const db = new PGlite("idb://swapit-preview-v5");
   const { rows } = await db.query(
     "select to_regclass('public.swaps') as initialized",
   );
@@ -13,6 +13,7 @@ async function connect() {
         "002_marketplace",
         "003_profiles",
         "004_handovers",
+        "005_matching",
       ].map(async (name) => {
         const r = await fetch(new URL(name + ".sql", import.meta.url));
         if (!r.ok) throw Error("Demo unavailable.");

@@ -121,7 +121,13 @@ export function MarketProvider({
           throw Error("Could not check your session. Retry or log in.");
         member = result.data?.user ?? null;
       }
-      if (member) data = await request<Dashboard>("sw_dashboard");
+      if (member) {
+        const [home, chains] = await Promise.all([
+          request<Dashboard>("sw_dashboard"),
+          request<Dashboard["chains"]>("sw_chains"),
+        ]);
+        data = { ...home, chains };
+      }
     } catch (e) {
       error = message(e);
     }

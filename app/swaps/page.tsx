@@ -6,6 +6,7 @@ import { useMarket } from "@/components/Market";
 import { Feedback, Private, useTask } from "@/components/Forms";
 import { CodeEntry } from "@/components/Handover";
 import { formatUgx } from "@/lib/format";
+import { ChainCard } from "@/components/Chain";
 import { Photo } from "@/components/ItemCard";
 import type { Swap } from "@/lib/types";
 export default function Trades() {
@@ -17,12 +18,15 @@ export default function Trades() {
 }
 function Dashboard() {
   const {
-    dashboard: { items, swaps },
+    dashboard: { items, swaps, chains },
     refresh,
     request,
   } = useMarket();
   const { error, busy, run } = useTask();
   const [tab, setTab] = useState("Current");
+  const cycles = chains.filter(
+    (c) => ["pending", "accepted"].includes(c.status) === (tab === "Current"),
+  );
   const entries = swaps.filter(
     (s) => ["pending", "accepted"].includes(s.status) === (tab === "Current"),
   );
@@ -53,7 +57,10 @@ function Dashboard() {
               </button>
             ))}
           </div>
-          {entries.length ? (
+          {cycles.map((c) => (
+            <ChainCard key={c.id} c={c} />
+          ))}
+          {entries.length || cycles.length ? (
             entries.map((s) => <Trade key={s.id} swap={s} />)
           ) : (
             <div className="empty">

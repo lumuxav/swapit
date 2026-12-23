@@ -1,0 +1,213 @@
+"use client";
+import { useState, useEffect, useMemo } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { ArrowRightLeft, MapPin, RefreshCw } from "lucide-react";
+import { useMarket } from "@/components/Market";
+import { Private, Feedback, useTask } from "@/components/Forms";
+import { Spot } from "@/components/Handover";
+import { findMatches, type Entry, type Suggestion } from "@/lib/matching";
+import { formatUgx } from "@/lib/format";
+import { message } from "@/lib/profile";
+import { MAX_GAP } from "@/lib/config";
+export default function Matches() {
+  return (
+    <Private profile>
+      <Search />
+    </Private>
+  );
+}
+function Search() {
+  const { request, dashboard } = useMarket();
+  const [rows, setRows] = useState<Entry[]>([]),
+    [error, setError] = useState(""),
+    [loading, setLoading] = useState(true),
+    [selected, select] = useState(""),
+    [key, retry] = useState(0);
+  const mine = dashboard.items.filter((i) => i.status === "open");
+  const current = mine.find((i) => i.id === selected) || mine[0];
+  useEffect(() => {
+    let stopped = false;
+    async function load() {
+      setLoading(true);
+      setError("");
+      const list: Entry[] = [];
+      try {
+        if (current)
+          for (;;) {
+            const page = await request<Entry[]>("sw_catalog", {
+              p_after: list.at(-1)?.id || null,
+            });
+            if (stopped) return;
+            list.push(...page);
+            if (page.length < 250) break;
+          }
+        if (!stopped) setRows(list);
+      } catch (e) {
+        if (!stopped) setError(message(e));
+      } finally {
+        if (!stopped) setLoading(false);
+      }
+    }
+    void load();
+    return () => {
+      stopped = true;
+    };
+  }, [request, key, !!current]);
+  const found = useMemo(
+    () => findMatches(rows, current?.id || ""),
+    [rows, current?.id],
+  );
+  const all = [...found.direct, ...found.chains];
+  return (
+    <div className="inner stack">
+      <div className="sectionhead">
+        <h1>Matches</h1>
+        <button
+          className="alt"
+          aria-label="Refresh matches"
+          onClick={() => retry(key + 1)}
+        >
+          <RefreshCw size={17} />
+          Refresh
+        </button>
+      </div>
+      {!current ? (
+        <div className="empty">
+          <h2>What can you offer?</h2>
+          <p>
+            List an item and tell us what you want. We’ll look for two-way and
+            three-way swaps.
+          </p>
+          <Link className="btn" href="/post">
+            Post an item
+          </Link>
+        </div>
+      ) : (
+        <>
+          <div className="memberHero stack">
+            <label>
+              What you have
+              <select
+                value={current.id}
+                onChange={(e) => select(e.target.value)}
+              >
+                {mine.map((i) => (
+                  <option key={i.id} value={i.id}>
+                    {i.title}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <div>
+              Looking for <strong>{current.wants}</strong>
+            </div>
+            <small>
+              Suggestions use words and categories. Check condition and value
+              with the other members.
+            </small>
+          </div>
+          {error ? (
+            <Feedback error={error} />
+          ) : loading ? (
+            <p role="status">Checking open listings…</p>
+          ) : all.length ? (
+            <>
+              <h2>
+                {found.direct.length} direct · {found.chains.length}
+                {found.chains.length === 60 ? "+" : ""} three-way
+              </h2>
+              <div className="matchGrid">
+                {all.map((m) => (
+                  <Match
+                    key={[m.offer.id, m.target.id, m.third?.id].join(":")}
+                    match={m}
+                  />
+                ))}
+              </div>
+            </>
+          ) : (
+            <div className="empty">
+              <h3>No matching swaps yet</h3>
+              <p>
+                Try a shorter item name in your wants, such as “phone” or
+                “laptop”.
+              </p>
+              <Link className="alt" href={"/post?edit=" + current.id}>
+                Edit listing
+              </Link>
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+function Match({ match: { offer, target, third } }: { match: Suggestion }) {
+  const { request, refresh } = useMarket(),
+    router = useRouter(),
+    { error, busy, run } = useTask();
+  const rows = third ? [offer, target, third] : [offer, target];
+  const values = rows.map((i) => i.est_value_ugx || 0),
+    min = Math.min(...values);
+  return (
+    <article className="panel stack">
+      <span className="tag">
+        <ArrowRightLeft size={16} />
+        {third ? "3-way swap" : "Direct swap"}
+      </span>
+      <h3>
+        <Link href={"/item/" + target.id}>{target.title}</Link>
+      </h3>
+      <div className="facts">
+        <MapPin size={16} />
+        {target.area} · {formatUgx(target.est_value_ugx)}
+      </div>
+      {rows.map((i, n) => (
+        <div key={i.id} className="leg">
+          <strong>{i.mine ? "You" : i.member}</strong> give{i.mine ? "" : "s"}{" "}
+          <Link href={"/item/" + i.id}>{i.title}</Link> and receive
+          {i.mine ? "" : "s"} {rows[(n + 1) % rows.length].title}
+        </div>
+      ))}
+      {min > 0 && Math.max(...values) - min > min * MAX_GAP && (
+        <div className="safety">
+          Estimated values differ by more than 30%. Compare carefully. Only
+          direct swaps support top-ups.
+        </div>
+      )}
+      {third ? (
+        <form
+          className="stack"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const data = new FormData(e.currentTarget);
+            void run(async () => {
+              await request("sw_chain_start", {
+                p_first: offer.id,
+                p_second: target.id,
+                p_third: third.id,
+                p_place: data.get("place"),
+              });
+              await refresh();
+              router.push("/swaps");
+            });
+          }}
+        >
+          <Spot area={target.area} />
+          <button className="btn" disabled={busy}>
+            Propose 3-way swap
+          </button>
+          <Feedback error={error} />
+        </form>
+      ) : (
+        <Link
+          className="btn"
+          href={"/item/" + target.id + "?offer=" + offer.id}
+        >
+          Propose swap
+        </Link>
+      )}
+    </article>
+  );
+}

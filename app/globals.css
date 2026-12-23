@@ -1381,3 +1381,39 @@ footer a {
   font-weight: 500;
   line-height: 1.5;
 }
+.matchGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 390px), 1fr));
+  gap: 20px;
+  align-items: start;
+}
+.leg {
+  border-left: 4px solid var(--accent);
+  padding: 0.35rem 0.8rem;
+  overflow-wrap: anywhere;
+}
+.matchGrid h3 a {
+  font-size: 20px !important;
+}
+@media (max-width: 960px) {
+  .top nav {
+    gap: 12px;
+  }
+  .top nav a {
+    gap: 4px;
+  }
+}
+@media (max-width: 650px) {
+  .top nav {
+    justify-content: space-between;
+    gap: 2px;
+  }
+  .top nav a {
+    font-size: 12px;
+  }
+}
+@media (max-width: 420px) {
+  .top nav svg {
+    display: none;
+  }
+}
