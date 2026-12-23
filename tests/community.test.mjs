@@ -41,6 +41,9 @@ test("group admin approves privately, alerts are scoped, only moderators review 
       p_reason: "Wrong description",
     });
     await db.query("insert into moderators values($1)", [id(3)]);
+    assert.equal((await home(3)).moderator, true);
+    assert.equal((await home(2)).moderator, false);
+    await assert.rejects(run(db, 0, "sw_moderate", { p_action: "list" }));
     const queue = await run(db, 3, "sw_moderate", { p_action: "list" });
     assert.equal(queue.length, 1);
     assert.deepEqual(

@@ -13,13 +13,23 @@ import {
   Bell,
   Repeat2,
   RefreshCw,
+  ArrowRight,
+  ShieldCheck,
 } from "lucide-react";
 import { useMarket, actors } from "./Market";
 export function SiteHeader() {
   const { t } = useLanguage();
   const path = usePathname();
-  const { demo, who, user, switchDemo, problem, refresh, dashboard } =
-    useMarket();
+  const {
+    demo,
+    who,
+    user,
+    switchDemo,
+    problem,
+    refresh,
+    dashboard,
+    canModerate,
+  } = useMarket();
   const incoming =
     dashboard.swaps.filter((s) => s.status === "pending" && !s.outgoing)
       .length +
@@ -47,6 +57,22 @@ export function SiteHeader() {
         </div>
       )}
       <header>
+        {canModerate && (
+          <div className="adminBar">
+            <div className="wrap">
+              <span>
+                <ShieldCheck size={18} aria-hidden="true" />
+                <T>Administrator</T>
+              </span>
+              <Link href={path === "/admin" ? "/" : "/admin"}>
+                {t(
+                  path === "/admin" ? "Back to marketplace" : "Admin dashboard",
+                )}
+                <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+        )}
         <div className="wrap top">
           <Link className="brand" href="/">
             <span>

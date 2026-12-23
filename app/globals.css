@@ -1661,3 +1661,113 @@ html[lang="lg"] .hero h1 {
     min-width: 0;
   }
 }
+
+/* Keep the private controls separate from the public marketplace navigation. */
+.adminBar {
+  color: white;
+  background: #103f48;
+  font-size: 13px;
+  font-weight: 700;
+}
+.adminBar .wrap,
+.adminBar span,
+.adminBar a,
+.adminHeading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.adminBar .wrap,
+.adminHeading {
+  justify-content: space-between;
+}
+.adminBar span svg {
+  color: #ffbc5c;
+}
+.adminBar a {
+  min-height: 44px;
+  color: #ffca7b;
+  text-align: right;
+  justify-content: flex-end;
+}
+.adminBar a:hover {
+  color: white;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.adminPage {
+  max-width: 960px;
+  margin: 12px auto;
+  gap: 26px;
+}
+.adminHeading {
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.adminHeading p {
+  margin-top: 6px;
+}
+.reportFilters {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.reportFilters button {
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  padding: 16px;
+  color: var(--green);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  text-align: left;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+.reportFilters button:hover {
+  background: var(--mint);
+}
+.reportFilters button[aria-pressed="true"] {
+  background: var(--green);
+  border-color: var(--green);
+  color: white;
+}
+.reportFilters button[aria-pressed="true"] svg {
+  color: #ffca7b;
+}
+.reportFilters strong {
+  grid-column: span 2;
+  font-size: 28px;
+}
+.adminEmpty {
+  gap: 10px;
+  background: #f6fbfa;
+  color: var(--green);
+}
+.adminPage time {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--muted);
+}
+@media (max-width: 680px) {
+  .reportFilters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+  .reportFilters button {
+    padding: 12px;
+    font-size: 13px;
+  }
+  .adminPage {
+    gap: 18px;
+  }
+  .adminHeading h1 {
+    font-size: 26px;
+  }
+  .adminBar {
+    font-size: 12px;
+  }
+  .adminBar span,
+  .adminBar a {
+    gap: 5px;
+  }
+}

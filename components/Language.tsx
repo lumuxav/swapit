@@ -7,6 +7,35 @@ import {
   type ReactNode,
 } from "react";
 const words: Record<string, string> = {
+  Administrator: "Omuddukanya",
+  "Admin dashboard": "Olupapula lw’omuddukanya",
+  "Back to marketplace": "Ddayo ku katale",
+  "Review reports about listings, members and swaps.":
+    "Kebera lipoota ku bintu, bammemba n’okuwanyisiganya.",
+  "Filter open reports": "Londa ekika kya lipoota",
+  "All reports": "Lipoota zonna",
+  Listings: "Ebintu",
+  Members: "Bammemba",
+  Disputes: "Enkaayana",
+  Member: "Mmemba",
+  Listing: "Ekintu",
+  "Open reports": "Lipoota ezitannakolebwako",
+  "No open reports": "Tewali lipoota zitannakolebwako",
+  "New reports will appear here for review.":
+    "Lipoota empya zijja kulabikira wano ozikebere.",
+  "No reports in this category": "Tewali lipoota mu kika kino",
+  "Show all reports": "Laga lipoota zonna",
+  "Showing the first 100 open reports.":
+    "Tukwoleka lipoota 100 ezisooka ezitannakolebwako.",
+  "Loading reports…": "Lipoota zireetebwa…",
+  "Moderator access required.": "Olupapula luno lwa baddukanya bokka.",
+  Dismiss: "Ggala lipoota",
+  Frozen: "Eyimiriziddwa",
+  "Freeze account": "Yimiriza akawunti",
+  "Dismiss this report after review?":
+    "Omalirizza okukebera lipoota eno era oyagala okugiggala?",
+  "Freeze this account and hide their listings?":
+    "Oyagala okuyimiriza akawunti eno n’okukweka ebintu byayo?",
   Explore: "Noonya",
   Matches: "Ebituukana",
   Saved: "By'otaddewo",

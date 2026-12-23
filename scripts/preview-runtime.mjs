@@ -1,6 +1,6 @@
 // Copied alongside PGlite for preview builds only. Data never leaves this browser.
 import { PGlite } from "./index.js";
-import { seed, run } from "./fixtures-core.mjs";
+import { seed, run, id } from "./fixtures-core.mjs";
 async function connect() {
   const db = new PGlite("idb://swapit-preview-v7");
   const { rows } = await db.query(
@@ -23,6 +23,10 @@ async function connect() {
       }),
     );
     await seed(db, scripts);
+    // Ruth can moderate fictional reports in the browser-only demo.
+    await db.query("insert into public.moderators(member) values ($1)", [
+      id(3),
+    ]);
   }
   return db;
 }

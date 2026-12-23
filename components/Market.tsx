@@ -17,6 +17,7 @@ import { message } from "@/lib/profile";
 type Member = { id: string; name: string };
 type Market = {
   user: Member | null;
+  canModerate: boolean;
   dashboard: Dashboard;
   ready: boolean;
   problem: string;
@@ -179,6 +180,12 @@ export function MarketProvider({
     <Context.Provider
       value={{
         user,
+        canModerate:
+          !!user &&
+          ready &&
+          !problem &&
+          dashboard.moderator === true &&
+          dashboard.profile?.status === "active",
         dashboard,
         ready,
         problem,

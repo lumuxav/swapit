@@ -37,6 +37,37 @@ try {
     );
   }
   await page.setViewportSize({ width: 390, height: 844 });
+  // Only the sample moderator should see the toolbar or the report queue.
+  assert.equal(await link("Admin dashboard").count(), 0);
+  await page.goto("http://127.0.0.1:3100/admin");
+  await see("Moderator access required.");
+  await link("Explore").click();
+  await page.getByText("MacBook Air M1", { exact: true }).first().click();
+  await page.getByText("Report listing", { exact: true }).click();
+  await page.getByLabel("Reason").fill("Description needs checking");
+  await button("Send report").click();
+  await see("Report submitted for review.");
+  await change("Ruth");
+  await see("Administrator");
+  await link("Admin dashboard").click();
+  await see("Description needs checking");
+  await button("Disputes 0").click();
+  await see("No reports in this category");
+  await button("Listings 1").click();
+  await button("Dismiss").click();
+  await see("No open reports");
+  await link("Ruth").click();
+  await page
+    .locator("main")
+    .getByRole("link", { name: "Admin dashboard" })
+    .click();
+  await see("No open reports");
+  await link("Back to marketplace").click();
+  await change("Amina");
+  await link("Amina").waitFor();
+  assert.equal(await link("Admin dashboard").count(), 0);
+  await link("Explore").click();
+  console.log("Moderator-only toolbar, report review and role change passed");
   await button("Luganda").first().click();
   await see("Ebituukana");
   await button("English").first().click();
@@ -71,7 +102,10 @@ try {
   console.log("Language switch and full three-way cycle passed");
   await link("Amina").click();
   await link("View public profile").click();
-  await page.getByText(/Completed swaps/).first().waitFor();
+  await page
+    .getByText(/Completed swaps/)
+    .first()
+    .waitFor();
   await link("Edit profile").click();
   await link("Groups").click();
   await page.getByText("+ Create a group", { exact: true }).click();

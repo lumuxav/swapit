@@ -2,6 +2,7 @@
 import { T } from "@/components/Language";
 
 import { useState } from "react";
+import { ShieldCheck } from "lucide-react";
 import { Area, Feedback, Private, useTask } from "@/components/Forms";
 import { useMarket } from "@/components/Market";
 import { nextPath, normalizePhone } from "@/lib/profile";
@@ -19,7 +20,8 @@ export default function Account() {
 }
 function Profile() {
   const {
-      dashboard: { profile, moderator },
+      dashboard: { profile },
+      canModerate,
       user,
       signOut,
       request,
@@ -56,9 +58,22 @@ function Profile() {
         });
       }}
     >
-      <h1>
-        <T>My profile</T>
-      </h1>
+      <div className="facts">
+        <h1>
+          <T>My profile</T>
+        </h1>
+        {canModerate && (
+          <span className="badge">
+            <ShieldCheck size={16} aria-hidden="true" />
+            <T>Administrator</T>
+          </span>
+        )}
+      </div>
+      {canModerate && (
+        <Link className="btn" href="/admin">
+          <T>Admin dashboard</T>
+        </Link>
+      )}
       <div className="facts">
         <Link className="alt" href="/groups">
           <T>Groups</T>
@@ -66,22 +81,19 @@ function Profile() {
         <Link className="alt" href="/alerts">
           <T>Alerts</T>
         </Link>
-        {moderator && (
-          <Link className="alt" href="/admin">
-            Reports
-          </Link>
-        )}
       </div>
       {profile?.status === "frozen" && (
         <div role="status" className="safety">
           Trading is paused while your account is under review.
         </div>
       )}
-      {profile?.public_id && profile.status === "active" && (
-        <Link className="alt" href={"/member/" + profile.public_id}>
-          <T>View public profile</T>
-        </Link>
-      )}
+      {profile?.accepted_at &&
+        profile.public_id &&
+        profile.status === "active" && (
+          <Link className="alt" href={"/member/" + profile.public_id}>
+            <T>View public profile</T>
+          </Link>
+        )}
       <p>
         Your name, general area, swap count and ratings will appear on your
         public profile. Leave out personal contact details.
