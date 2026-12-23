@@ -1,3 +1,5 @@
+import { Install } from "@/components/Install";
+import { site, indexable } from "@/lib/site";
 import { T } from "@/components/Language";
 import type { Metadata } from "next";
 import "@fontsource-variable/plus-jakarta-sans";
@@ -8,6 +10,14 @@ import { LanguageProvider, Switch } from "@/components/Language";
 import Link from "next/link";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
+  metadataBase: new URL(site),
+  robots: { index: indexable, follow: indexable },
+  openGraph: {
+    title: "SwapIt Uganda",
+    description: "Swap goods close to home.",
+    images: ["/examples.webp"],
+  },
+  icons: { apple: "/swapit-192.png" },
   title: "SwapIt — Swap goods in Uganda",
   description:
     "Find people nearby to trade phones, fashion, furniture and more. Browse open swaps across Uganda.",
@@ -33,6 +43,7 @@ export default function RootLayout({
                   </T>
                 </span>
                 <Switch />
+                <Install />
                 <Link href="/privacy">
                   <T>Privacy & safety</T>
                 </Link>

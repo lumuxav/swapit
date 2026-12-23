@@ -1,7 +1,15 @@
 "use client";
 import { client } from "./neon";
 import { useEffect, useState } from "react";
-const off = { value: false, photos: false, sms: false, verification: false };
+const off = {
+  push: false,
+  pushKey: "",
+  review: false,
+  value: false,
+  photos: false,
+  sms: false,
+  verification: false,
+};
 let config: Promise<typeof off> | undefined;
 export function useServices() {
   const [flags, set] = useState(off);
@@ -15,7 +23,14 @@ export function useServices() {
   return flags;
 }
 export async function service(
-  path: "value" | "photo" | "verification" | "sms" | "withdrawal",
+  path:
+    | "review"
+    | "push"
+    | "value"
+    | "photo"
+    | "verification"
+    | "sms"
+    | "withdrawal",
   data: Record<string, unknown>,
 ) {
   const token = (await client().auth.token()).data?.token;

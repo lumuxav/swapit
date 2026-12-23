@@ -1,6 +1,7 @@
 "use client";
 import { T, useLanguage } from "@/components/Language";
 
+import { Eligibility } from "@/components/Eligibility";
 import { Limit } from "@/components/Safety";
 import { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
@@ -168,10 +169,14 @@ function Search() {
 }
 function Match({ match: { offer, target, third } }: { match: Suggestion }) {
   const { t } = useLanguage();
-  const { request, refresh } = useMarket(),
+  const { request, refresh, dashboard } = useMarket(),
     router = useRouter(),
     { error, busy, run } = useTask();
   const rows = third ? [offer, target, third] : [offer, target];
+  const cap = dashboard.policy?.cap ?? 300000;
+  const blocked =
+    rows.some((i) => i.starter) &&
+    rows.some((i) => (i.est_value_ugx ?? Infinity) > cap);
   const values = rows.map((i) => i.est_value_ugx || 0),
     min = Math.min(...values);
   return (
@@ -204,7 +209,9 @@ function Match({ match: { offer, target, third } }: { match: Suggestion }) {
           </T>
         </div>
       )}
-      {third ? (
+      {blocked ? (
+        <Eligibility cap={cap} />
+      ) : third ? (
         <form
           className="stack"
           onSubmit={(e) => {

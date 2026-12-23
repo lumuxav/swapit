@@ -99,6 +99,16 @@ export default function Privacy() {
         </T>
       </p>
       <h2>
+        <T>Profile photos and pilot feedback</T>
+      </h2>
+      <p>
+        <T>
+          Profile photos appear publicly. Feedback and your display name are
+          visible to moderators. Typing indicators last a few seconds. Device
+          alerts use your browser subscription until you turn them off.
+        </T>
+      </p>
+      <h2>
         <T>At handover</T>
       </h2>
       <p>

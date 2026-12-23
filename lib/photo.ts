@@ -25,7 +25,7 @@ async function decode(file: File): Promise<ImageBitmap | HTMLImageElement> {
 }
 
 // Re-encode the image to strip location metadata and keep listing transfers small.
-export async function compress(file: File) {
+export async function compress(file: File, avatar = false) {
   if (
     (!supported.includes(file.type) &&
       !(
@@ -40,7 +40,7 @@ export async function compress(file: File) {
   const src = await decode(file);
   try {
     const canvas = document.createElement("canvas");
-    for (const width of [800, 640, 480, 320]) {
+    for (const width of avatar ? [240, 180, 128] : [800, 640, 480, 320]) {
       const scale = Math.min(1, width / Math.max(src.width, src.height));
       canvas.width = Math.max(1, Math.round(src.width * scale));
       canvas.height = Math.max(1, Math.round(src.height * scale));
@@ -52,7 +52,7 @@ export async function compress(file: File) {
       const jpeg = canvas.toDataURL("image/jpeg", 0.78);
       if (
         jpeg.startsWith("data:image/jpeg;base64,/9j/") &&
-        jpeg.length <= 120000
+        jpeg.length <= (avatar ? 36000 : 120000)
       )
         return jpeg;
     }

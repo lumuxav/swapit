@@ -164,7 +164,13 @@ function Editor() {
             p_value: Number(value),
             p_photo: photo,
           });
-          await refresh();
+          const saved = await refresh();
+          if (
+            saved?.items.some((i) => i.id === result && i.status === "review")
+          ) {
+            router.replace("/swaps");
+            return;
+          }
           router.replace(
             "/item/" +
               (target && /^[0-9a-f-]{36}$/i.test(target)

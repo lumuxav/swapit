@@ -117,7 +117,15 @@ export function SiteHeader() {
               </Link>
             )}
             <Link href={user ? "/account" : "/login"} className="identity">
-              <UserRound size={19} />
+              {dashboard.profile?.avatar ? (
+                <img
+                  className="portrait"
+                  src={dashboard.profile.avatar}
+                  alt=""
+                />
+              ) : (
+                <UserRound size={19} />
+              )}
               {user
                 ? (
                     dashboard.profile?.display_name ||

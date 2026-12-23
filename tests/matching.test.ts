@@ -54,3 +54,21 @@ it("matches common Luganda wants with English categories and titles", () => {
     ),
   ).toBe(false);
 });
+it("checks the requested model and edition on each leg", () => {
+  const pixel = entry("A", "Pixel 7", "iPhone 11pro", "Phones");
+  const base = entry("B", "iPhone 11", "Pixel 7", "Phones");
+  expect(matches(pixel, base)).toBe(false);
+  expect(findMatches([pixel, base], "A").direct).toHaveLength(0);
+  expect(matches(pixel, { ...base, title: "Apple iPhone 11 Pro 128 GB" })).toBe(
+    true,
+  );
+  expect(matches(pixel, { ...base, title: "iPhone 11 Pro Max" })).toBe(false);
+  expect(
+    matches(
+      { ...pixel, wants: "iPhone 11 Pro or a laptop" },
+      entry("C", "Laptop", "Pixel"),
+    ),
+  ).toBe(true);
+  expect(matches(base, { ...pixel, title: "Pixel 7a" })).toBe(false);
+  expect(matches(base, { ...pixel, title: "Google Pixel 7 128GB" })).toBe(true);
+});

@@ -1,7 +1,8 @@
 "use client";
 import { T, useLanguage } from "@/components/Language";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import { Maximize2, X, ChevronLeft, ChevronRight } from "lucide-react";
 import { useMarket } from "./Market";
 import { Favourite, Photo } from "./ItemCard";
 import type { Listing } from "@/lib/types";
@@ -27,11 +28,14 @@ export function Gallery({ item }: { item: Listing }) {
       live = false;
     };
   }, [item.id, request, retry]);
-  const photos = [item.photo, ...extra];
+  const photos = [item.photo, ...extra].filter((p): p is string => !!p);
+  const viewer = useRef<HTMLDialogElement>(null);
+  const shift = (d: number) =>
+    setIndex((i) => (i + photos.length + d) % photos.length);
   return (
     <div className="stack">
       <div className="visual large">
-        {index && photos[index] ? (
+        {photos[index] ? (
           <img
             className="photo"
             src={photos[index]!}
@@ -40,9 +44,54 @@ export function Gallery({ item }: { item: Listing }) {
         ) : (
           <Photo item={item} editable />
         )}
+        {photos[index] && (
+          <button
+            className="zoom"
+            aria-label={t("View full screen")}
+            onClick={() => viewer.current?.showModal()}
+          >
+            <Maximize2 size={19} />
+          </button>
+        )}
         <Favourite id={item.id} />
       </div>
-      {extra.length > 0 && (
+      {photos[index] && (
+        <dialog
+          className="lightbox"
+          aria-label={item.title}
+          ref={viewer}
+          onKeyDown={(e) => {
+            if (e.key === "ArrowRight") shift(1);
+            if (e.key === "ArrowLeft") shift(-1);
+          }}
+        >
+          <div>
+            <button
+              onClick={() => viewer.current?.close()}
+              aria-label={t("Close")}
+            >
+              <X />
+            </button>
+            <img src={photos[index]} alt={item.title} />
+            <div className="facts">
+              {photos.length > 1 && (
+                <button aria-label={t("Previous")} onClick={() => shift(-1)}>
+                  <ChevronLeft />
+                </button>
+              )}
+              <span aria-live="polite">
+                {index + 1} / {photos.length}
+              </span>
+              {photos.length > 1 && (
+                <button aria-label={t("Next")} onClick={() => shift(1)}>
+                  <ChevronRight />
+                </button>
+              )}
+            </div>
+          </div>
+        </dialog>
+      )}
+      {photos.length > 1 && (
         <div className="thumbs">
           {photos.map((photo, n) => (
             <button

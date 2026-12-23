@@ -1,5 +1,4 @@
 import { authorize, fail, sqlClient, put, purge, jpeg } from "@/lib/services";
-import { NEW_ACCOUNT_LIMIT } from "@/lib/config";
 
 const noStore = { headers: { "Cache-Control": "private, no-store" } };
 const privateBucket = "swapit-id-review";
@@ -45,7 +44,7 @@ export async function POST(req: Request) {
         and r.created_at>now()-interval '5 minutes' and r.expires_at=r.created_at
         and p.id=r.member and p.status='active' and p.deletion_requested_at is null
         and p.verification_level<r.level and exists(select 1 from public.items
-          where owner_id=p.id and status='open' and est_value_ugx>${NEW_ACCOUNT_LIMIT})
+          where owner_id=p.id and status='open' and est_value_ugx>(select starter_cap from public.market_settings))
         returning r.member`;
       if (ready.length) return Response.json({ ok: true }, noStore);
     } catch {

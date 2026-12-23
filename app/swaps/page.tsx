@@ -4,13 +4,14 @@ import { T, useLanguage } from "@/components/Language";
 import { Report } from "@/components/Safety";
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRightLeft, MapPin, RefreshCw, Send, Star } from "lucide-react";
+import { ArrowRightLeft, MapPin, RefreshCw, Star } from "lucide-react";
 import { useMarket } from "@/components/Market";
 import { Feedback, Private, useTask } from "@/components/Forms";
 import { CodeEntry } from "@/components/Handover";
 import { formatUgx } from "@/lib/format";
 import { ChainCard } from "@/components/Chain";
 import { AddPhotosLink, Photo } from "@/components/ItemCard";
+import { Counter, LiveChat } from "@/components/Negotiation";
 import type { Swap } from "@/lib/types";
 export default function Trades() {
   return (
@@ -21,7 +22,7 @@ export default function Trades() {
 }
 function Dashboard() {
   const {
-    dashboard: { items, swaps, chains },
+    dashboard: { items, swaps, chains, holding },
     refresh,
     request,
   } = useMarket();
@@ -86,6 +87,11 @@ function Dashboard() {
               <T>Post something you’d like to trade.</T>
             </p>
           )}
+          {holding?.map((i) => (
+            <div key={i.id} className="safety">
+              {i.title} · <T>Removed after review</T>
+            </div>
+          ))}
           {items.map((i) => (
             <div key={i.id} className="listing">
               <div className="visual">
@@ -94,14 +100,23 @@ function Dashboard() {
               <div>
                 <strong>{i.title}</strong>
                 {i.status === "open" && !i.photo && <AddPhotosLink id={i.id} />}
-                {i.status === "open" ? (
+                {i.status === "review" && (
+                  <p className="safety">
+                    <T>Waiting for listing review</T>
+                  </p>
+                )}
+                {i.status !== "reserved" ? (
                   <div className="links">
-                    <Link href={"/item/" + i.id}>
-                      <T>View</T>
-                    </Link>
-                    <Link href={"/post?edit=" + i.id}>
-                      <T>Edit</T>
-                    </Link>
+                    {i.status === "open" && (
+                      <>
+                        <Link href={"/item/" + i.id}>
+                          <T>View</T>
+                        </Link>
+                        <Link href={"/post?edit=" + i.id}>
+                          <T>Edit</T>
+                        </Link>
+                      </>
+                    )}
                     <button
                       disabled={busy}
                       onClick={() => {
@@ -145,7 +160,7 @@ function Trade({ swap: s }: { swap: Swap }) {
     { error, busy, run } = useTask();
   const [code, setCode] = useState("");
   const [rating, setRating] = useState(0);
-  const [text, setText] = useState("");
+
   function act(action: string) {
     if (
       action === "confirm" &&
@@ -188,6 +203,11 @@ function Trade({ swap: s }: { swap: Swap }) {
           )}
         </strong>
       </div>
+      {s.counter && (
+        <span className="tag">
+          <T>Counteroffer</T>
+        </span>
+      )}
       <h3 className="exchange">
         {s.outgoing ? s.offered : s.wanted}
         <ArrowRightLeft size={20} />
@@ -226,6 +246,7 @@ function Trade({ swap: s }: { swap: Swap }) {
         </div>
       )}
       {s.note && <p className="copy">{s.note}</p>}
+      {s.status === "pending" && !s.outgoing && <Counter swap={s} />}
       {s.status === "pending" &&
         (s.outgoing ? (
           <div className="actions">
@@ -260,49 +281,7 @@ function Trade({ swap: s }: { swap: Swap }) {
         ))}
       {s.status === "accepted" && !s.disputed && (
         <>
-          <h4>
-            <T>Private messages</T>
-          </h4>
-          <div className="messages" aria-live="polite">
-            {s.messages.length ? (
-              s.messages.map((m) => (
-                <p className={m.mine ? "mine" : ""} key={m.id}>
-                  {m.body}
-                </p>
-              ))
-            ) : (
-              <p>
-                <T>Agree on a time and meet in a public place.</T>
-              </p>
-            )}
-          </div>
-          <form
-            className="chat"
-            onSubmit={(e) => {
-              e.preventDefault();
-              void run(async () => {
-                await request("sw_message", { p_swap: s.id, p_text: text });
-                setText("");
-                await refresh();
-              });
-            }}
-          >
-            <input
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              placeholder={t("Write a message")}
-              aria-label={t("Message")}
-              required
-              maxLength={500}
-            />
-            <button
-              disabled={busy || !text.trim()}
-              aria-label={t("Send message")}
-              className="btn"
-            >
-              <Send size={18} />
-            </button>
-          </form>
+          <LiveChat swap={s} />
           {!s.confirmed && (
             <CodeEntry code={s.code} value={code} change={setCode} />
           )}

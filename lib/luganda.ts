@@ -1,4 +1,132 @@
 export const words: Record<string, string> = {
+  "This offer exceeds the starter limit. While a participant is new, choose items and a top-up of {limit} or less.":
+    "Okusaba kuno kusukka ekkomo ly’abatandika. Omu ku mmwe bw’aba akyali mupya, mulonde ebintu n’ensimbi ezigattibwako ebitasussa {limit}.",
+  "Install SwapIt": "Teeka SwapIt ku kyuma kyo",
+  "Open the browser menu or Share, then choose Install app or Add to Home Screen.":
+    "Ggulawo menu ya bbulawuza oba Share, olonde Install app oba Add to Home Screen.",
+  "Turn off device alerts": "Ggyako okulabula ku kyuma kino",
+  "Turn on device alerts": "Teekako okulabula ku kyuma kino",
+  "Device alerts show a generic reminder. Disable them on shared phones.":
+    "Obubaka ku kyuma bukujjukiza kyokka. Buggyeeko ku ssimu ekozesebwa abantu abangi.",
+  "Make a counteroffer": "Waayo ekiteeso ekirala",
+  "Replace this proposal with your new terms?":
+    "Ebisale n’obukwakkulizo ebipya bidde mu kifo ky’ekiteeso kino?",
+  "Keep the same items. The other member must accept the new terms.":
+    "Ebintu bisigale bye bimu. Munnange alina okukkiriza obukwakkulizo obupya.",
+  "Send counteroffer": "Weereza ekiteeso ekirala",
+  "{name} is typing…": "{name} awandiika…",
+  "Reconnecting to chat…": "Tuddamu okuyunga ku mboozi…",
+  "Give a reason for this change.": "Wa ensonga lwaki okola enkyukakyuka eno.",
+  "Search by name, area or ID": "Noonya erinnya, ekitundu oba ID",
+  Active: "Ekola",
+  "Deletion requested": "Okusaba okusangula",
+  "Awaiting approval": "Kyalinda kukkirizibwa",
+  Removed: "Kiggyiddwaawo",
+  Approved: "Kikkiriziddwa",
+  Open: "Kikyaliwo",
+  "Resolve every report and check with the participants before releasing a hold. This does not confirm receipt.":
+    "Mala okwekenneenya buli lipoota era obuuze abeetabyemu nga tonnaggyaako kuyimiriza. Kino tekikakasa nti ebintu bifuniddwa.",
+  "Only designated identity reviewers can open a request. Documents stay private.":
+    "Abalondeddwa okukakasa endagamuntu bokka be basobola okuggulawo okusaba. Ebiwandiiko bisigala bya kyama.",
+  "First three swaps limit (UGX)":
+    "Ekkomo ku kuwanyisiganya okusatu okusooka (UGX)",
+  "Allow starters with both a verified phone and a reviewed national ID to exceed the limit.":
+    "Kkiriza abatandika abakakasizza essimu n’endagamuntu y’eggwanga okusukka ekkomo.",
+  "Review all new and edited listings before publication.":
+    "Kebera byonna ebipya n’ebikyusiddwa nga tebinnalabisibwa.",
+  "Changes apply to the entire marketplace. Existing accepted handovers keep their terms.":
+    "Enkyukakyuka zikwata ku katale konna. Ebyakkirizibwa edda bisigala ku bukwakkulizo bwe bumu.",
+  "Save trading rules": "Tereka amateeka g’okuwanyisiganya",
+  "No records here yet.": "Tewali biwandiiko wano.",
+  "Inspect listing": "Kebera ekintu",
+  "Record this decision and remove the documents?":
+    "Tereka okusalawo kuno era oggyewo ebiwandiiko?",
+  "National ID": "Endagamuntu y’eggwanga",
+  "Review request": "Kebera okusaba",
+  "Profile photo": "Ekifaananyi kya akawunti",
+  "Add profile photo": "Teekako ekifaananyi kya akawunti",
+  "Your profile photo is public and saves immediately.":
+    "Ekifaananyi kyo kirabibwa bonna era kiterekebwa amangu ago.",
+  "Kampala pilot": "Okugezesa mu Kampala",
+  "List a real item, try a match and tell us where you got stuck.":
+    "Teekako ekintu ky’olina, gezaako okukituukanya n’ekirala era otutegeeze ebikuzibuwalidde.",
+  "Preview future plans": "Laba enteekateeka ezijja",
+  "Posting is free. These prices are proposals. No payment is collected.":
+    "Okuteekako ekintu kwa bwereere. Ebisale bino biteeso. Tetusolooza ssente.",
+  Free: "Bwereere",
+  "Feedback for the SwapIt team": "Endowooza yo eri ttiimu ya SwapIt",
+  "Your public name goes with this message. Leave out private details.":
+    "Erinnya lyo ery’olukale ligenda n’obubaka buno. Tossaamu bya kyama.",
+  "Thanks for helping us improve SwapIt.":
+    "Weebale okutuyamba okulongoosa SwapIt.",
+  "Send feedback": "Weereza endowooza",
+  "Share on WhatsApp": "Gabana ku WhatsApp",
+  "Profile photos and pilot feedback":
+    "Ebifaananyi bya akawunti n’endowooza z’abagezesa",
+  "Profile photos appear publicly. Feedback and your display name are visible to moderators. Typing indicators last a few seconds. Device alerts use your browser subscription until you turn them off.":
+    "Ebifaananyi bya akawunti birabibwa bonna. Abaddukanya balaba endowooza n’erinnya lyo ery’olukale. Akabonero akalaga nti owandiika kamala sekonda ntono. Okulabula ku kyuma kukozesa olukusa lwa bbulawuza okutuusa lw’oggyako.",
+  "Removed after review": "Kiggyiddwaawo oluvannyuma lw’okukeberebwa",
+  "Waiting for listing review": "Kirindirira okukeberebwa",
+  Counteroffer: "Ekiteeso ekirala",
+  "View full screen": "Laba ku lutimbe lwonna",
+  "Members with a verified phone and a reviewed national ID can also qualify.":
+    "Abakakasizza essimu n’endagamuntu y’eggwanga nabo basobola okukirizibwa.",
+  "For high-value listings, an operator can check your identity to help other traders assess trust. Photos stay private and are scheduled for removal within seven days.":
+    "Ku bintu eby’omuwendo omungi, omuddukanya asobola okukakasa ebikukwatako okuyamba abalala okwesiga. Ebifaananyi bisigala bya kyama era bitegekeddwa okusangulwa mu nnaku musanvu.",
+  "Unsupported notification service.":
+    "Obuweereza buno obw’okulabula tebuwagirwa.",
+  "Invalid request.": "Okusaba si kutuufu.",
+  "Reviewer access required.": "Olina okuba nga wakkirizibwa okukebera.",
+  "Review unavailable.": "Okukebera tekusoboka kati.",
+  "Notifications are blocked in this browser.":
+    "Bbulawuza eno eziyiza okulabula.",
+  "Choose a smaller profile photo.": "Londa ekifaananyi kya akawunti ekitono.",
+  "Check your feedback or wait a minute.":
+    "Kebera endowooza yo oba olinde eddakiika emu.",
+  "You already listed this item. Edit it in My swaps.":
+    "Ekintu kino wakiteekako dda. Kikyuse mu Bye mpanyisiganya.",
+  "Check the trading limit.": "Kebera ekkomo ly’okuwanyisiganya.",
+  "Review all reports before releasing the hold.":
+    "Kebera lipoota zonna nga tonnaggyaako kuyimiriza.",
+  "Choose another member.": "Londa mmemba omulala.",
+  "Review unresolved reports before restoring this member.":
+    "Kebera lipoota ezitannagonjoolwa nga tonnazzawo mmemba ono.",
+  "An item or top-up exceeds the current starter limit.":
+    "Ekintu oba ssente ezigattibwako bisukka ekkomo ly’abatandika.",
+  Reports: "Lipoota",
+  Accounts: "Akawunti",
+  Inventory: "Ebintu ku katale",
+  "Handover holds": "Eby’okukwasaganya ebiyimiriziddwa",
+  "ID requests": "Okusaba okukakasa endagamuntu",
+  Feedback: "Endowooza",
+  "Trading rules": "Amateeka g’okuwanyisiganya",
+  "Activity log": "Ebyakoleddwa",
+  "Approve listing": "Kkiriza ekintu",
+  "Remove listing": "Ggyawo ekintu",
+  "Restore listing": "Zzaawo ekintu",
+  "Suspend account": "Yimiriza akawunti",
+  "Reinstate account": "Zzaawo akawunti",
+  "Release hold": "Ggyako okuyimiriza",
+  "ID approved": "Endagamuntu ekkiriziddwa",
+  "ID declined": "Endagamuntu egaanyiddwa",
+  "Registered users": "Abeewandiisizza",
+  "Active profiles": "Akawunti ezikola",
+  "Listed in 7 days": "Ebyateekeddwako mu nnaku 7",
+  "Pending proposals": "Ebiteeso ebirindirira",
+  "Disputed swaps": "Enkayana mu kuwanyisiganya",
+  "Pending ID checks": "Endagamuntu ezirindirira",
+  "Changes saved.": "Enkyukakyuka ziterekeddwa.",
+  "Listing removed after review":
+    "Ekintu kiggyiddwaawo oluvannyuma lw’okukeberebwa",
+  "Listing approved": "Ekintu kikkiriziddwa",
+  "Standard listing": "Okuteekako ekintu",
+  "Listing boost": "Okusitula ekintu",
+  "Featured for 7 days": "Okulaga ekintu mu maaso okumala ennaku 7",
+  "Premium per month": "Premium buli mwezi",
+  "Business per month": "Bizinensi buli mwezi",
+  "Report review": "Okukebera lipoota",
+  "Private review": "Okukebera okw’ekyama",
+  view_id: "Laba endagamuntu",
   Administrator: "Omuddukanya",
   "Admin dashboard": "Olupapula lw’omuddukanya",
   "Back to marketplace": "Ddayo ku katale",

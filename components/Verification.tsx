@@ -11,7 +11,7 @@ export function Verification() {
   const { t } = useLanguage();
 
   const {
-    dashboard: { profile, items, pending_id },
+    dashboard: { profile, items, pending_id, policy },
     refresh,
   } = useMarket();
   const flags = useServices(),
@@ -23,7 +23,9 @@ export function Verification() {
   const canReview =
     flags.verification &&
     items.some(
-      (i) => i.status === "open" && (i.est_value_ugx || 0) > NEW_ACCOUNT_LIMIT,
+      (i) =>
+        i.status === "open" &&
+        (i.est_value_ugx || 0) > (policy?.cap ?? NEW_ACCOUNT_LIMIT),
     ) &&
     profile.verification_level < 3;
   return (
@@ -161,8 +163,7 @@ export function Verification() {
                 <T>
                   For high-value listings, an operator can check your identity
                   to help other traders assess trust. Photos stay private and
-                  are scheduled for removal within seven days. This does not
-                  change your first three swaps limit.
+                  are scheduled for removal within seven days.
                 </T>
               </p>
               <label>

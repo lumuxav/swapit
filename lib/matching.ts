@@ -2,6 +2,7 @@ import type { Listing } from "./types";
 type Candidate = Pick<Listing, "title" | "wants" | "category">;
 export type Entry = Candidate &
   Pick<Listing, "id" | "area" | "est_value_ugx"> & {
+    starter?: boolean;
     member_id: string;
     member: string;
     mine: boolean;
@@ -53,6 +54,8 @@ function words(value: string | null) {
   return new Set(
     (value || "")
       .toLowerCase()
+      .replace(/(iphone|pixel|galaxy)\s*(?=\d)/g, "$1 ")
+      .replace(/(\d)(pro|max|ultra|plus|mini|xl|fe)\b/g, "$1 $2")
       .split(/[^a-z0-9]+/)
       .map((w) => (w.length > 3 && w.endsWith("s") ? w.slice(0, -1) : w))
       .map((w) => equivalents.get(w) ?? w)
@@ -62,7 +65,30 @@ function words(value: string | null) {
 function labels(item: Candidate) {
   return new Set([...words(item.title), ...words(item.category)]);
 }
+// Compare explicit phone model requests before using broad category matches.
+function models(value: string) {
+  return Array.from(
+    value
+      .toLowerCase()
+      .matchAll(
+        /\b(iphone|pixel|galaxy)\s*([saz]?\d{1,3}[a-z]?)\s*(pro\s*max|pro\s*xl|pro|ultra|plus|mini|max|xl|fe|\+)?(?=\b|\W|$)/g,
+      ),
+    (m) => m[1] + m[2] + (m[3] ?? "").replace(/\s/g, "").replace("+", "plus"),
+  );
+}
 export function matches(a: Candidate, b: Candidate) {
+  const wanted = models(a.wants || "");
+  if (wanted.length) {
+    const offered = models(b.title);
+    if (wanted.some((model) => offered.includes(model))) return true;
+    return (a.wants || "")
+      .split(/\s+(?:or|oba)\s+|[,/]/i)
+      .some(
+        (part) =>
+          !models(part).length &&
+          [...words(part)].some((x) => labels(b).has(x)),
+      );
+  }
   const want = words(a.wants);
   return [...labels(b)].some((w) => want.has(w));
 }
@@ -89,10 +115,11 @@ export function findMatches(items: Entry[], own: string) {
     items.filter((i) => !i.mine && matches(i, mine)).map((i) => i.id),
   );
   for (const b of candidates(mine)) {
+    if (!matches(mine, b)) continue;
     if (back.has(b.id)) direct.push({ offer: mine, target: b });
     if (chains.length >= 60) continue;
     for (const c of candidates(b)) {
-      if (b.member_id !== c.member_id && back.has(c.id))
+      if (b.member_id !== c.member_id && back.has(c.id) && matches(b, c))
         chains.push({ offer: mine, target: b, third: c });
       if (chains.length >= 60) break;
     }

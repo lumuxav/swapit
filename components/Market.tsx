@@ -12,6 +12,7 @@ import { useRouter } from "next/navigation";
 import { blank, type Dashboard } from "@/lib/types";
 import { client, rpc } from "@/lib/neon";
 import { previewRequest } from "@/lib/preview";
+import { service, useServices } from "@/lib/optional";
 import { message } from "@/lib/profile";
 
 type Member = { id: string; name: string };
@@ -23,7 +24,7 @@ type Market = {
   problem: string;
   who: number;
   demo: boolean;
-  refresh: () => Promise<void>;
+  refresh: () => Promise<Dashboard | undefined>;
   signOut: () => Promise<void>;
   switchDemo: (n: number) => void;
   request: <T>(fn: string, args?: Record<string, unknown>) => Promise<T>;
@@ -45,6 +46,9 @@ export function MarketProvider({
   demo: boolean;
 }) {
   const router = useRouter();
+  const { push } = useServices();
+  const canPush = useRef(push);
+  canPush.current = push;
   const [user, setUser] = useState<Member | null>(null),
     [dashboard, setDashboard] = useState(blank);
   const [who, setWho] = useState(-1),
@@ -89,7 +93,23 @@ export function MarketProvider({
         fn === "sw_browse" || fn === "sw_member" || fn === "sw_gallery";
       if (!guestRead || user) {
         try {
-          return await rpc<T>(fn, args);
+          const result = await rpc<T>(fn, args);
+          if (
+            canPush.current &&
+            [
+              "sw_message",
+              "sw_propose",
+              "sw_counter",
+              "sw_decide",
+              "sw_group",
+              "sw_chain_start",
+              "sw_chain_act",
+              "sw_manage",
+              "sw_flag",
+            ].includes(fn)
+          )
+            void service("push", { action: "deliver" }).catch(() => {});
+          return result;
         } catch (e) {
           if (!guestRead) throw e;
         }
@@ -138,6 +158,7 @@ export function MarketProvider({
     setDashboard(data);
     setUser((old) => (old?.id === member?.id ? old : member));
     setReady(true);
+    return data;
   }, [demo, who, request]);
   useEffect(() => {
     void load();

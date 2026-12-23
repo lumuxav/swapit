@@ -16,6 +16,7 @@ import { Spot, FairValue } from "@/components/Handover";
 import { MemberLink } from "@/components/Trust";
 import { useMarket } from "@/components/Market";
 import { Feedback, LoginPrompt, useTask } from "@/components/Forms";
+import { Eligibility } from "@/components/Eligibility";
 import { Gallery } from "@/components/Gallery";
 import { formatUgx, formatPostedDate } from "@/lib/format";
 import { matchScore } from "@/lib/matching";
@@ -69,6 +70,24 @@ export default function Detail() {
         <div className="details">
           <section className="stack">
             <Gallery key={item.id} item={item} />
+            <a
+              className="alt"
+              target="_blank"
+              rel="noopener noreferrer"
+              href={
+                "https://wa.me/?text=" +
+                encodeURIComponent(
+                  item.title +
+                    " · SwapIt " +
+                    (process.env.NEXT_PUBLIC_SITE_URL ||
+                      "https://swapit-theta.vercel.app") +
+                    "/item/" +
+                    item.id,
+                )
+              }
+            >
+              <T>Share on WhatsApp</T>
+            </a>
             <div className="safety">
               <ShieldCheck />
               <span>
@@ -144,11 +163,20 @@ function Offer({ item }: { item: Listing }) {
   const options = dashboard.items
     .filter((i) => i.status === "open")
     .sort((a, b) => matchScore(b, item) - matchScore(a, item));
+  const [amount, setAmount] = useState(0);
   const preferred = useSearchParams().get("offer");
   const router = useRouter();
   const { refresh } = useMarket();
   const [selected, setSelected] = useState(preferred || options[0]?.id || "");
   const current = options.find((i) => i.id === selected);
+  const cap = dashboard.policy?.cap ?? 300000;
+  const blocked =
+    !!(dashboard.policy?.starter || item.starter) &&
+    Math.max(
+      item.est_value_ugx ?? Infinity,
+      current?.est_value_ugx ?? Infinity,
+      amount,
+    ) > cap;
   return (
     <>
       {!dashboard.profile?.accepted_at ? (
@@ -187,7 +215,10 @@ function Offer({ item }: { item: Listing }) {
             <T>Your item</T>
             <select
               value={selected}
-              onChange={(e) => setSelected(e.target.value)}
+              onChange={(e) => {
+                setSelected(e.target.value);
+                setAmount(0);
+              }}
               required
             >
               {options.map((i) => (
@@ -202,7 +233,13 @@ function Offer({ item }: { item: Listing }) {
               <T>Both items match a stated want</T>
             </span>
           )}
-          <FairValue key={selected} mine={current} item={item} />
+          <FairValue
+            key={selected}
+            mine={current}
+            item={item}
+            onAmount={setAmount}
+          />
+          {blocked && <Eligibility cap={cap} />}
           <Spot area={item.area} />
           <label>
             <T>Message (optional)</T>
@@ -213,7 +250,7 @@ function Offer({ item }: { item: Listing }) {
               placeholder={t("When would you like to meet?")}
             />
           </label>
-          <button disabled={busy} className="btn">
+          <button disabled={busy || blocked} className="btn">
             <ArrowRightLeft size={18} />
             <T>Send proposal</T>
           </button>

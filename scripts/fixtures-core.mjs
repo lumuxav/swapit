@@ -109,6 +109,13 @@ export async function seed(db, migrations) {
   return db;
 }
 const actions = {
+  sw_avatar: ["photo"],
+  sw_feedback: ["text"],
+  sw_live: ["swap", "typing"],
+  sw_counter: ["swap", "place", "note", "amount", "payer"],
+  sw_operations: ["query", "offset"],
+  sw_inspect: ["item"],
+  sw_manage: ["action", "subject", "reason", "cap", "verified", "screen"],
   sw_dashboard: [],
   sw_home: [],
   sw_groups: [],
@@ -142,6 +149,7 @@ const actions = {
   get_counterpart_contact: ["swap"],
   sw_member: ["id", "offset"],
   sw_review: ["swap", "stars", "comment"],
+  sw_sitemap: [],
   sw_browse: ["term", "area", "category", "offset", "id", "ids", "sort"],
   sw_save_item: [
     "id",

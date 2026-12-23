@@ -37,6 +37,8 @@ export const categories = [
   "Other",
 ];
 export type Listing = {
+  starter?: boolean;
+  avatar?: string | null;
   shared_group?: boolean;
   member_id?: string;
   verification_level?: number;
@@ -57,6 +59,7 @@ export type Listing = {
   rating?: number | null;
 };
 export type Profile = {
+  avatar?: string | null;
   phone_verified_at: string | null;
   deletion_requested_at: string | null;
   share_phone: boolean;
@@ -70,6 +73,7 @@ export type Profile = {
   accepted_at: string | null;
 };
 export type Swap = {
+  counter?: boolean;
   disputed: boolean;
   code: string;
   amount: number;
@@ -91,6 +95,8 @@ export type Swap = {
   messages: { id: number; body: string; sent_at: string; mine: boolean }[];
 };
 export type Dashboard = {
+  policy?: { cap: number; starter: boolean; verified: boolean };
+  holding?: { id: string; title: string }[];
   moderator: boolean;
   pending_id: boolean;
   alerts: {
@@ -124,6 +130,7 @@ export const browseArgs = {
   p_ids: null,
 };
 export type PublicMember = {
+  avatar?: string | null;
   id: string;
   display_name: string;
   area: string;

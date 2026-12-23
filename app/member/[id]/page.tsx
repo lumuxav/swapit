@@ -64,9 +64,13 @@ function Page({ id }: { id: string }) {
         <>
           <section className="memberHero stack">
             <div className="memberHeading">
-              <span className="monogram">
-                {member.display_name.charAt(0).toUpperCase()}
-              </span>
+              {member.avatar ? (
+                <img className="portrait big" src={member.avatar} alt="" />
+              ) : (
+                <span className="monogram">
+                  {member.display_name.charAt(0).toUpperCase()}
+                </span>
+              )}
               <div>
                 <Badge level={member.verification_level} />
                 <h1>{member.display_name}</h1>

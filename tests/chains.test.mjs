@@ -23,6 +23,13 @@ test("chains lock three listings, invalidate competitors and require all three c
       }),
     );
     const p_chain = await start();
+    await db.query("insert into moderators(member) values($1)", [id(3)]);
+    await run(db, 3, "sw_manage", {
+      p_subject: id(101),
+      p_action: "approve",
+      p_reason: "Reviewed this item",
+    });
+    assert.equal((await list(1))[0].status, "pending");
     const act = (who, p_action, p_code) =>
       run(db, who, "sw_chain_act", { p_chain, p_action, p_code });
     await assert.rejects(start());

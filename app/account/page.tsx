@@ -8,12 +8,14 @@ import { useMarket } from "@/components/Market";
 import { nextPath, normalizePhone } from "@/lib/profile";
 import { Verification } from "@/components/Verification";
 import { AccountSafety } from "@/components/Safety";
+import { Pilot, Portrait } from "@/components/Pilot";
 import Link from "next/link";
 export default function Account() {
   return (
     <Private>
       <Profile />
       <Verification />
+      <Pilot />
       <AccountSafety />
     </Private>
   );
@@ -82,6 +84,7 @@ function Profile() {
           <T>Alerts</T>
         </Link>
       </div>
+      <Portrait />
       {profile?.status === "frozen" && (
         <div role="status" className="safety">
           <T>Trading is paused while your account is under review.</T>

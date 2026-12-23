@@ -95,13 +95,23 @@ export function Limit() {
   const { t } = useLanguage();
 
   const {
-    dashboard: { profile },
+    dashboard: { profile, policy },
   } = useMarket();
-  return profile && profile.completed_swaps < STARTER_SWAPS ? (
+  return profile &&
+    (policy?.starter ?? profile.completed_swaps < STARTER_SWAPS) ? (
     <div className="safety">
       {t(
         "Until everyone has completed {count} swaps, each item must be worth {limit} or less.",
-        { count: STARTER_SWAPS, limit: formatUgx(NEW_ACCOUNT_LIMIT) },
+        {
+          count: STARTER_SWAPS,
+          limit: formatUgx(policy?.cap ?? NEW_ACCOUNT_LIMIT),
+        },
+      )}
+      {policy?.verified && (
+        <T>
+          Members with a verified phone and a reviewed national ID can also
+          qualify.
+        </T>
       )}
     </div>
   ) : null;
@@ -110,7 +120,7 @@ export function AccountSafety() {
   const { t } = useLanguage();
 
   const {
-      dashboard: { profile },
+      dashboard: { profile, policy },
       request,
       refresh,
       demo,

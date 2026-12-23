@@ -14,8 +14,24 @@ const storage = !!(
   env.NEON_STORAGE_REGION
 );
 const db = !!env.SWAPIT_SERVER_DATABASE_URL;
+const privateReview =
+  storage &&
+  db &&
+  !!env.CRON_SECRET &&
+  env.SWAPIT_ENABLE_PRIVATE_REVIEW === "1" &&
+  !!env.SWAPIT_REVIEWER_PUBLIC_IDS?.split(",").some((id) =>
+    /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(id.trim()),
+  );
 export const services = {
   photos: storage && db,
+  push:
+    db &&
+    !!(
+      env.WEB_PUSH_PRIVATE_KEY &&
+      env.WEB_PUSH_PUBLIC_KEY &&
+      env.WEB_PUSH_CONTACT
+    ),
+  review: privateReview,
   sms:
     db &&
     !!(
@@ -24,11 +40,7 @@ export const services = {
       env.TWILIO_VERIFY_SERVICE_SID
     ),
   value: db && !!(env.ANTHROPIC_API_KEY && env.ANTHROPIC_MODEL),
-  verification:
-    storage &&
-    db &&
-    !!env.CRON_SECRET &&
-    env.SWAPIT_ENABLE_PRIVATE_REVIEW === "1",
+  verification: privateReview,
 };
 export function sqlClient() {
   return neon(env.SWAPIT_SERVER_DATABASE_URL!);

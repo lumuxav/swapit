@@ -1807,3 +1807,236 @@ html[lang="lg"] .hero h1 {
     gap: 5px;
   }
 }
+
+/* Member identity, viewing and trading */
+.portrait {
+  width: 42px;
+  height: 42px;
+  object-fit: cover;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.portrait.big {
+  width: 68px;
+  height: 68px;
+}
+.identity .portrait {
+  height: 32px;
+  width: 32px;
+}
+.visual .zoom {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  min-width: 44px;
+  min-height: 44px;
+  background: #123b42dc;
+  border-radius: 50%;
+  color: white;
+}
+.lightbox[open] {
+  position: fixed;
+  inset: 0;
+  background: #0b171c;
+  color: white;
+  padding: 0;
+  margin: 0;
+  border: none;
+  max-height: none;
+  max-width: none;
+  width: 100%;
+  height: 100dvh;
+}
+.lightbox > div {
+  display: grid;
+  height: 100%;
+  grid-template-rows: auto 1fr auto;
+  grid-template-columns: 100%;
+  justify-items: center;
+  padding: 18px;
+  box-sizing: border-box;
+}
+.lightbox > div > button {
+  justify-self: end;
+}
+.lightbox img {
+  height: 100%;
+  max-height: calc(100dvh - 144px);
+  width: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+.lightbox button {
+  height: 46px;
+  width: 46px;
+  background: #ffffff23;
+  color: white;
+  border-radius: 50%;
+}
+.lightbox button:hover {
+  background: var(--green);
+}
+.plans > div,
+.operations article {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--line);
+  padding: 16px 0;
+}
+.plans p {
+  margin-bottom: 14px;
+}
+.counter summary,
+.plans summary {
+  color: var(--green);
+  font-weight: 750;
+}
+.counter,
+.plans {
+  border: 1px solid var(--line);
+  padding: 0 16px;
+  border-radius: 13px;
+}
+.counter[open],
+.plans[open] {
+  padding-bottom: 18px;
+}
+.counter input,
+.counter select,
+.counter textarea {
+  box-sizing: border-box;
+}
+footer .wrap {
+  flex-wrap: wrap;
+}
+footer .wrap > div {
+  max-width: 285px;
+}
+.opsStats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.opsStats > div {
+  background: linear-gradient(145deg, #103e47, #0a6165);
+  position: relative;
+  color: white;
+  border-radius: 16px;
+  padding: 18px;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  font-weight: 650;
+}
+.opsStats strong {
+  display: block;
+  font-size: 32px;
+  line-height: 1.35;
+  margin-bottom: 4px;
+}
+.opsStats svg {
+  position: absolute;
+  top: 17px;
+  right: 16px;
+  color: #90e4cc;
+}
+.opsNav,
+.subStats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.opsNav button {
+  min-height: 42px;
+  padding: 9px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: #37545a;
+  font-size: 14px;
+}
+.opsNav button[aria-pressed="true"] {
+  background: var(--mint);
+  color: #085c51;
+  border-color: #8dcabb;
+}
+.subStats span {
+  font-size: 13px;
+  color: var(--muted);
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: #f3f6f6;
+}
+.operations article {
+  overflow-wrap: anywhere;
+  align-items: flex-start;
+}
+.operations article > div {
+  min-width: 0;
+  max-width: 100%;
+}
+.operations article strong {
+  font-size: 17px;
+}
+.operations button,
+.adminPage .alt,
+.adminPage .btn {
+  white-space: normal;
+}
+.operations .danger {
+  color: #a5341d;
+  border-color: #ebc6bd;
+}
+.operations .facts {
+  flex-wrap: wrap;
+}
+.privateDoc,
+.inspect img {
+  display: block;
+  max-width: 100%;
+  max-height: 380px;
+  margin: 12px auto;
+  border-radius: 10px;
+}
+.operations small {
+  display: block;
+}
+.inspect {
+  display: flex;
+  max-width: 100%;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.inspect a {
+  min-width: 0;
+}
+@media (max-width: 760px) {
+  .opsStats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .opsStats > div {
+    padding: 14px;
+    font-size: 13px;
+  }
+  .opsNav button {
+    flex: 1 1 130px;
+    font-size: 13px;
+  }
+  .opsStats strong {
+    font-size: 27px;
+  }
+  .opsStats svg {
+    top: 12px;
+    right: 12px;
+  }
+}
+@media (max-width: 420px) {
+  .identity .portrait {
+    width: 25px;
+    height: 25px;
+  }
+  .counter .split {
+    grid-template-columns: 1fr;
+  }
+}

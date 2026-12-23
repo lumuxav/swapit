@@ -2,7 +2,12 @@ import { expect, it, beforeAll, afterAll, beforeEach, vi } from "vitest";
 import type { PGlite } from "@electric-sql/pglite";
 import { setup, id } from "../scripts/fixture.mjs";
 
-const mock = vi.hoisted(() => ({ sql: vi.fn(), send: vi.fn() }));
+const mock = vi.hoisted(() => ({
+  sql: vi.fn(),
+  send: vi.fn(),
+  notify: vi.fn(),
+}));
+vi.mock("web-push", () => ({ sendNotification: mock.notify }));
 vi.mock("server-only", () => ({}));
 vi.mock("@neondatabase/serverless", () => ({ neon: () => mock.sql }));
 vi.mock("@aws-sdk/client-s3", async (importOriginal) => {
@@ -47,6 +52,13 @@ const rows = async () =>
 
 beforeAll(async () => {
   db = await setup();
+  await db.query("insert into moderators(member) values($1)", [id(3)]);
+  const reviewer = (
+    await db.query<{ public_id: string }>(
+      "select public_id from profiles where id=$1",
+      [id(3)],
+    )
+  ).rows[0];
   for (const [k, v] of Object.entries({
     NEXT_PUBLIC_NEON_DATA_API_URL: root,
     SWAPIT_SERVER_DATABASE_URL: "local",
@@ -55,6 +67,10 @@ beforeAll(async () => {
     NEON_STORAGE_REGION: "test",
     NEON_STORAGE_ENDPOINT: root,
     CRON_SECRET: "test-cron",
+    SWAPIT_REVIEWER_PUBLIC_IDS: reviewer.public_id,
+    WEB_PUSH_PUBLIC_KEY: "demo-public",
+    WEB_PUSH_PRIVATE_KEY: "demo-private",
+    WEB_PUSH_CONTACT: "mailto:test@example.invalid",
     SWAPIT_ENABLE_PRIVATE_REVIEW: "1",
   }))
     vi.stubEnv(k, v);
@@ -84,6 +100,13 @@ beforeAll(async () => {
       if (failUpload && Key.endsWith("selfie.jpg"))
         throw Error("Storage unavailable");
       objects.add(Key);
+    } else if (
+      cmd.constructor.name === "GetObjectCommand" &&
+      objects.has(Key)
+    ) {
+      return {
+        Body: { transformToByteArray: async () => new Uint8Array([1, 2, 3]) },
+      };
     } else if (cmd.constructor.name === "DeleteObjectCommand") {
       if (failRemoval && Key.endsWith("id.jpg"))
         throw Error("Deletion unavailable");
@@ -173,4 +196,66 @@ it("stores only an ID for level two and preserves a live review during cleanup",
   expect((await clean(request({}, "test-cron", "GET"))).status).toBe(200);
   expect(objects.size).toBe(0);
   expect(await rows()).toEqual([]);
+});
+
+it("restricts decisions to the designated moderator after a logged view, then purges the documents", async () => {
+  const review = (await import("../app/api/review/route")).POST;
+  expect((await submit(request(payload))).status).toBe(200);
+  const ticket = (
+    await db.query<{ review_id: string }>(
+      "select review_id from verification_requests",
+    )
+  ).rows[0].review_id;
+  const act = (action: string) => review(request({ action, id: ticket }));
+  expect((await act("view")).status).toBe(403);
+  actor = 3;
+  expect((await act("verify")).status).toBe(409);
+  const result = await act("view");
+  expect(result.status).toBe(200);
+  expect(result.headers.get("cache-control")).toContain("no-store");
+  expect((await result.json()).images).toHaveLength(2);
+  expect((await act("verify")).status).toBe(200);
+  expect((await act("verify")).status).toBe(404);
+  expect(objects.size).toBe(0);
+  expect(await rows()).toEqual([]);
+  expect(
+    (
+      await db.query("select verification_level from profiles where id=$1", [
+        id(1),
+      ])
+    ).rows,
+  ).toEqual([{ verification_level: 3 }]);
+});
+it("sends only a generic push for queued alerts, once per batch, and supports opting out", async () => {
+  const push = (await import("../app/api/push/route")).POST;
+  const endpoint = "https://fcm.googleapis.com/fcm/send/example";
+  const act = (action: string, url = endpoint) =>
+    push(
+      request({
+        action,
+        subscription: {
+          endpoint: url,
+          keys: { p256dh: "k".repeat(87), auth: "a".repeat(22) },
+        },
+      }),
+    );
+  expect((await act("subscribe", "https://example.invalid/")).status).toBe(400);
+  expect((await act("subscribe")).status).toBe(200);
+  const queue = () =>
+    db.query(
+      "insert into alerts(recipient,body,destination) values($1,'Sensitive text','/account')",
+      [id(1)],
+    );
+  await queue();
+  expect((await act("deliver")).status).toBe(200);
+  expect(mock.notify).toHaveBeenCalledTimes(1);
+  expect(mock.notify.mock.calls[0][1]).toEqual(
+    JSON.stringify({ title: "SwapIt" }),
+  );
+  await act("deliver");
+  expect(mock.notify).toHaveBeenCalledTimes(1);
+  expect((await act("unsubscribe")).status).toBe(200);
+  await queue();
+  await act("deliver");
+  expect(mock.notify).toHaveBeenCalledTimes(1);
 });

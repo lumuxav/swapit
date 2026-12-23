@@ -12,6 +12,7 @@ import {
 import { Private, Feedback, useTask } from "@/components/Forms";
 import { T, useLanguage } from "@/components/Language";
 import { useMarket } from "@/components/Market";
+import { Operations } from "@/components/Operations";
 
 const categories = [
   {
@@ -57,6 +58,7 @@ function Queue() {
   const { busy, error, run } = useTask();
   const { t } = useLanguage();
   const [reports, setReports] = useState<Report[] | null>(null);
+  const [revision, bump] = useState(0);
   const [filter, setFilter] = useState(categories[0]);
 
   function submit(
@@ -78,6 +80,7 @@ function Queue() {
       setReports(
         await request<Report[]>("sw_moderate", { p_action, p_report }),
       );
+      bump((n) => n + 1);
     });
   }
 
@@ -102,106 +105,108 @@ function Queue() {
           <T>Refresh</T>
         </button>
       </div>
-      <Feedback error={error} />
-      {reports === null && !error && (
-        <p role="status">
-          <T>Loading reports…</T>
-        </p>
-      )}
-      {reports && (
-        <>
-          <div
-            className="reportFilters"
-            role="group"
-            aria-label={t("Filter open reports")}
-          >
-            {categories.map((category) => (
-              <button
-                key={category.label}
-                aria-pressed={filter === category}
-                onClick={() => setFilter(category)}
-              >
-                <category.icon size={19} aria-hidden="true" />
-                <span>{t(category.label)}</span>
-                <strong>
-                  {
-                    reports.filter((r) => category.kinds.includes(r.kind))
-                      .length
-                  }
-                </strong>
-              </button>
-            ))}
-          </div>
-          {reports.length === 100 && (
-            <p>
-              <T>Showing the first 100 open reports.</T>
-            </p>
-          )}
-          <section className="stack" aria-busy={busy}>
-            <h2>
-              <T>Open reports</T>
-            </h2>
-            {visible?.length === 0 && (
-              <div className="empty adminEmpty" role="status">
-                <ShieldCheck size={34} aria-hidden="true" />
-                <h3>
-                  {t(
-                    reports.length
-                      ? "No reports in this category"
-                      : "No open reports",
-                  )}
-                </h3>
-                {reports.length ? (
-                  <button
-                    className="alt"
-                    onClick={() => setFilter(categories[0])}
-                  >
-                    <T>Show all reports</T>
-                  </button>
-                ) : (
-                  <p>
-                    <T>New reports will appear here for review.</T>
-                  </p>
-                )}
-              </div>
+      <Operations revision={revision}>
+        <Feedback error={error} />
+        {reports === null && !error && (
+          <p role="status">
+            <T>Loading reports…</T>
+          </p>
+        )}
+        {reports && (
+          <>
+            <div
+              className="reportFilters"
+              role="group"
+              aria-label={t("Filter open reports")}
+            >
+              {categories.map((category) => (
+                <button
+                  key={category.label}
+                  aria-pressed={filter === category}
+                  onClick={() => setFilter(category)}
+                >
+                  <category.icon size={19} aria-hidden="true" />
+                  <span>{t(category.label)}</span>
+                  <strong>
+                    {
+                      reports.filter((r) => category.kinds.includes(r.kind))
+                        .length
+                    }
+                  </strong>
+                </button>
+              ))}
+            </div>
+            {reports.length === 100 && (
+              <p>
+                <T>Showing the first 100 open reports.</T>
+              </p>
             )}
-            {visible?.map((r) => (
-              <article className="panel stack" key={r.id}>
-                <div className="facts">
-                  <span className="badge">{t(reportTypes[r.kind])}</span>
-                  {r.status === "frozen" && (
-                    <span className="tag">
-                      <T>Frozen</T>
-                    </span>
+            <section className="stack" aria-busy={busy}>
+              <h2>
+                <T>Open reports</T>
+              </h2>
+              {visible?.length === 0 && (
+                <div className="empty adminEmpty" role="status">
+                  <ShieldCheck size={34} aria-hidden="true" />
+                  <h3>
+                    {t(
+                      reports.length
+                        ? "No reports in this category"
+                        : "No open reports",
+                    )}
+                  </h3>
+                  {reports.length ? (
+                    <button
+                      className="alt"
+                      onClick={() => setFilter(categories[0])}
+                    >
+                      <T>Show all reports</T>
+                    </button>
+                  ) : (
+                    <p>
+                      <T>New reports will appear here for review.</T>
+                    </p>
                   )}
-                  <time dateTime={r.reported_at}>
-                    {new Date(r.reported_at).toLocaleString("en-UG")}
-                  </time>
                 </div>
-                <h3>{r.display_name || t("Member")}</h3>
-                {r.item && <strong>{r.item}</strong>}
-                <p className="copy">{r.reason}</p>
-                <div className="facts">
-                  <button
-                    disabled={busy}
-                    className="alt"
-                    onClick={() => submit("dismiss", r.id)}
-                  >
-                    <T>Dismiss</T>
-                  </button>
-                  <button
-                    disabled={busy}
-                    className="btn"
-                    onClick={() => submit("freeze", r.id)}
-                  >
-                    <T>Freeze account</T>
-                  </button>
-                </div>
-              </article>
-            ))}
-          </section>
-        </>
-      )}
+              )}
+              {visible?.map((r) => (
+                <article className="panel stack" key={r.id}>
+                  <div className="facts">
+                    <span className="badge">{t(reportTypes[r.kind])}</span>
+                    {r.status === "frozen" && (
+                      <span className="tag">
+                        <T>Frozen</T>
+                      </span>
+                    )}
+                    <time dateTime={r.reported_at}>
+                      {new Date(r.reported_at).toLocaleString("en-UG")}
+                    </time>
+                  </div>
+                  <h3>{r.display_name || t("Member")}</h3>
+                  {r.item && <strong>{r.item}</strong>}
+                  <p className="copy">{r.reason}</p>
+                  <div className="facts">
+                    <button
+                      disabled={busy}
+                      className="alt"
+                      onClick={() => submit("dismiss", r.id)}
+                    >
+                      <T>Dismiss</T>
+                    </button>
+                    <button
+                      disabled={busy}
+                      className="btn"
+                      onClick={() => submit("freeze", r.id)}
+                    >
+                      <T>Freeze account</T>
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </section>
+          </>
+        )}
+      </Operations>
     </div>
   );
 }

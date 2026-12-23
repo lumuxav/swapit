@@ -51,6 +51,18 @@ try {
   await see("Administrator");
   await link("Admin dashboard").click();
   await see("Description needs checking");
+  await page
+    .locator(".opsStats")
+    .getByText(/Registered users/)
+    .waitFor();
+  await button("Trading rules").click();
+  await button("Save trading rules").waitFor();
+  await button("Accounts").click();
+  await button("Suspend account").first().waitFor();
+  await button("Inventory").click();
+  await page.getByText("Inspect listing", { exact: true }).first().click();
+  await page.locator(".inspect").first().waitFor({ state: "attached" });
+  await button("Reports").click();
   await button("Disputes 0").click();
   await see("No reports in this category");
   await button("Listings 1").click();
@@ -150,6 +162,21 @@ try {
   await see("2 members");
   console.log("Public profile, group request, alert and approval passed");
   await link("Amina").click();
+  await page.getByText("Preview future plans").click();
+  await see("Free");
+  await page
+    .getByLabel("Feedback for the SwapIt team")
+    .fill("Please add more categories");
+  await button("Send feedback").click();
+  await see("Thanks for helping us improve SwapIt.");
+  const [profilePicker] = await Promise.all([
+    page.waitForEvent("filechooser"),
+    button("Add profile photo").click(),
+  ]);
+  await profilePicker.setFiles("public/examples.webp");
+  await button("Remove photo").waitFor();
+  await button("Remove photo").click();
+  await button("Add profile photo").waitFor();
   await page.getByLabel("Public name").fill("Amina Demo");
   await button("Save profile").click();
   await see("Profile saved.");
@@ -172,6 +199,18 @@ try {
   await see("Awaiting a reply");
   console.log("Search category, saved item, detail and offer passed");
   await change("Joel");
+  for (const [next, amount] of [
+    ["Amina", "5000"],
+    ["Joel", "2000"],
+  ]) {
+    await page.getByText("Make a counteroffer", { exact: true }).click();
+    await page.locator(".counter input[name=amount]").fill(amount);
+    await button("Send counteroffer").click();
+    await see("Awaiting a reply");
+    await change(next);
+    await see("Counteroffer");
+  }
+  console.log("Two rounds of counteroffers passed");
   await button("Accept").click();
   await see("Private messages");
   await page.getByPlaceholder("Write a message").fill("Meet at noon?");
@@ -247,6 +286,11 @@ try {
   await choose("Replace photo", sample);
   await button("Save changes").click();
   await button("Photo 2").click();
+  await button("View full screen").click();
+  await see("2 / 2");
+  await button("Next").click();
+  await see("1 / 2");
+  await page.keyboard.press("Escape");
   await see("Test radio");
   await page.reload();
   await page.locator(".visual.large img.photo").waitFor();

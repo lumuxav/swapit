@@ -35,7 +35,15 @@ export function Spot({ area }: { area: string | null }) {
     </label>
   );
 }
-export function FairValue({ mine, item }: { mine?: Listing; item: Listing }) {
+export function FairValue({
+  mine,
+  item,
+  onAmount,
+}: {
+  mine?: Listing;
+  item: Listing;
+  onAmount?: (v: number) => void;
+}) {
   const { t } = useLanguage();
 
   const a = mine?.est_value_ugx || 0,
@@ -61,6 +69,7 @@ export function FairValue({ mine, item }: { mine?: Listing; item: Listing }) {
             <T>Amount (UGX)</T>
             <input
               name="amount"
+              onChange={(e) => onAmount?.(Number(e.target.value))}
               type="number"
               min="0"
               max="2000000000"

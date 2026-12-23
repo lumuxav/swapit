@@ -1,4 +1,5 @@
 "use client";
+import { PushControl } from "@/components/Install";
 import { T, useLanguage } from "@/components/Language";
 
 import { Private, Feedback, useTask } from "@/components/Forms";
@@ -43,6 +44,7 @@ function Inbox() {
           </button>
         )}
       </div>
+      <PushControl />
       <Feedback error={error} />
       {alerts.length === 0 && (
         <div className="empty">

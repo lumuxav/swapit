@@ -36,7 +36,11 @@ export function MemberLink({ item }: { item: Listing }) {
   if (!item.member_id) return <span>{item.member}</span>;
   return (
     <Link className="memberLink" href={"/member/" + item.member_id}>
-      <span className="monogram">{item.member?.charAt(0).toUpperCase()}</span>
+      {item.avatar ? (
+        <img className="portrait" src={item.avatar} alt="" />
+      ) : (
+        <span className="monogram">{item.member?.charAt(0).toUpperCase()}</span>
+      )}
       <div>
         <strong>{item.member}</strong>
         <div className="facts">
