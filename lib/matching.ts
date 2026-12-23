@@ -22,6 +22,32 @@ const ignore = new Set([
   "something",
   "condition",
   "return",
+  "njagala",
+  "oba",
+  "nga",
+  "era",
+  "ekintu",
+  "ebintu",
+  "ekirala",
+  "ebirala",
+  "ekirungi",
+]);
+// The catalog stores category codes in English. Use the same tokens for
+// common Luganda requests without changing what a member actually wrote.
+const equivalents = new Map([
+  ["essimu", "phone"],
+  ["ssimu", "phone"],
+  ["amasimu", "phone"],
+  ["kompyuta", "computer"],
+  ["kompyuuta", "computer"],
+  ["kkamera", "camera"],
+  ["kamera", "camera"],
+  ["eggaali", "bicycle"],
+  ["ggaali", "bicycle"],
+  ["amagaali", "bicycle"],
+  ["ensawo", "bag"],
+  ["essaawa", "watch"],
+  ["emizannyo", "sport"],
 ]);
 function words(value: string | null) {
   return new Set(
@@ -29,6 +55,7 @@ function words(value: string | null) {
       .toLowerCase()
       .split(/[^a-z0-9]+/)
       .map((w) => (w.length > 3 && w.endsWith("s") ? w.slice(0, -1) : w))
+      .map((w) => equivalents.get(w) ?? w)
       .filter((w) => w.length > 1 && !ignore.has(w)),
   );
 }

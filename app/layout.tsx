@@ -27,8 +27,10 @@ export default function RootLayout({
             <footer>
               <div className="wrap">
                 <span>
-                  SwapIt Uganda · Meet in public and inspect both items before
-                  trading.
+                  <T>
+                    SwapIt Uganda · Meet in public and inspect both items before
+                    trading.
+                  </T>
                 </span>
                 <Switch />
                 <Link href="/privacy">

@@ -1,9 +1,13 @@
 "use client";
+import { T, useLanguage } from "@/components/Language";
+
 import { useState, useEffect } from "react";
 import { useMarket } from "./Market";
 import { Favourite, Photo } from "./ItemCard";
 import type { Listing } from "@/lib/types";
 export function Gallery({ item }: { item: Listing }) {
+  const { t } = useLanguage();
+
   const { request } = useMarket(),
     [extra, setExtra] = useState<string[]>([]),
     [index, setIndex] = useState(0);
@@ -31,7 +35,7 @@ export function Gallery({ item }: { item: Listing }) {
           <img
             className="photo"
             src={photos[index]!}
-            alt={item.title + " photo " + (index + 1)}
+            alt={item.title + " · " + t("Photo {n}", { n: index + 1 })}
           />
         ) : (
           <Photo item={item} />
@@ -43,18 +47,18 @@ export function Gallery({ item }: { item: Listing }) {
           {photos.map((photo, n) => (
             <button
               key={n}
-              aria-label={"Photo " + (n + 1)}
+              aria-label={t("Photo {n}", { n: n + 1 })}
               aria-pressed={n === index}
               onClick={() => setIndex(n)}
             >
-              {photo ? <img src={photo} alt="" /> : "Cover"}
+              {photo ? <img src={photo} alt="" /> : t("Cover")}
             </button>
           ))}
         </div>
       )}
       {failed && (
         <button className="quiet" onClick={() => more(retry + 1)}>
-          Retry loading other photos
+          <T>Retry loading other photos</T>
         </button>
       )}
     </div>

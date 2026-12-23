@@ -2,8 +2,7 @@ import { sqlClient, purge, fail, bucket, services } from "@/lib/services";
 import { ListObjectsV2Command, DeleteObjectCommand } from "@aws-sdk/client-s3";
 export const dynamic = "force-dynamic";
 export async function GET(req: Request) {
-  if (!services.photos && !process.env.CRON_SECRET)
-    return Response.json({ enabled: false });
+  if (!services.photos) return Response.json({ enabled: false });
   if (
     !process.env.CRON_SECRET ||
     req.headers.get("authorization") !== "Bearer " + process.env.CRON_SECRET
@@ -12,11 +11,16 @@ export async function GET(req: Request) {
   try {
     const sql = sqlClient(),
       storage = bucket();
+    let failures = 0;
     const expired =
-      await sql`select object_prefix from public.verification_requests where expires_at<=now() order by expires_at`;
+      await sql`select object_prefix from public.verification_requests where expires_at<=now() and created_at<now()-interval '5 minutes' order by expires_at`;
     for (const row of expired) {
-      await purge(row.object_prefix);
-      await sql`delete from public.verification_requests where object_prefix=${row.object_prefix}`;
+      try {
+        await purge(row.object_prefix);
+        await sql`delete from public.verification_requests where object_prefix=${row.object_prefix} and expires_at<=now()`;
+      } catch {
+        failures++;
+      }
     }
     // The owner may have deleted an account, which also removes its database record.
     let marker: string | undefined;
@@ -33,16 +37,21 @@ export async function GET(req: Request) {
           file.LastModified &&
           file.LastModified.getTime() <= Date.now() - 6 * 86400000
         ) {
-          await storage.send(
-            new DeleteObjectCommand({
-              Bucket: "swapit-id-review",
-              Key: file.Key,
-            }),
-          );
+          try {
+            await storage.send(
+              new DeleteObjectCommand({
+                Bucket: "swapit-id-review",
+                Key: file.Key,
+              }),
+            );
+          } catch {
+            failures++;
+          }
         }
       }
       marker = page.NextContinuationToken;
     } while (marker);
+    if (failures) return fail("Cleanup failed.", 503);
     return Response.json({ deleted: expired.length });
   } catch {
     return fail("Cleanup failed.", 503);

@@ -42,3 +42,15 @@ it("finds closed three-way cycles with three distinct owners", () => {
   ).toHaveLength(0);
   expect(findMatches([a, b, c], "B").chains).toHaveLength(0);
 });
+
+it("matches common Luganda wants with English categories and titles", () => {
+  const a = entry("A", "Kkamera", "Njagala essimu");
+  const b = entry("B", "Pixel", "Camera", "Phones");
+  expect(findMatches([a, b], "A").direct).toHaveLength(1);
+  expect(
+    matches(
+      entry("A", "Bike", "Ekintu ekirala"),
+      entry("B", "Ekintu ekirala", "Phone"),
+    ),
+  ).toBe(false);
+});

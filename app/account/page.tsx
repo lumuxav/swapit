@@ -84,7 +84,7 @@ function Profile() {
       </div>
       {profile?.status === "frozen" && (
         <div role="status" className="safety">
-          Trading is paused while your account is under review.
+          <T>Trading is paused while your account is under review.</T>
         </div>
       )}
       {profile?.accepted_at &&
@@ -95,8 +95,10 @@ function Profile() {
           </Link>
         )}
       <p>
-        Your name, general area, swap count and ratings will appear on your
-        public profile. Leave out personal contact details.
+        <T>
+          Your name, general area, swap count and ratings will appear on your
+          public profile. Leave out personal contact details.
+        </T>
       </p>
       <label>
         <T>Public name</T>
@@ -128,8 +130,10 @@ function Profile() {
             name="share"
             defaultChecked={!!profile?.share_phone}
           />
-          Allow my accepted and completed swap partners to see this number and
-          contact me on WhatsApp. I can turn this off here.
+          <T>
+            Allow my accepted and completed swap partners to see this number and
+            contact me on WhatsApp. I can turn this off here.
+          </T>
         </label>
       )}
       <label className="check">
@@ -140,8 +144,11 @@ function Profile() {
           required
         />
         <span>
-          I am at least 18 and agree to the{" "}
-          <Link href="/privacy">privacy and safety terms</Link>.
+          <T>I am at least 18 and agree to the</T>{" "}
+          <Link href="/privacy">
+            <T>privacy and safety terms</T>
+          </Link>
+          .
         </span>
       </label>
       <Feedback error={error} />
@@ -154,7 +161,7 @@ function Profile() {
         <T>Save profile</T>
       </button>
       <Link className="alt" href="/swaps">
-        Manage my listings and offers
+        <T>Manage my listings and offers</T>
       </Link>
       <button type="button" className="quiet" onClick={signOut}>
         <T>Log out</T>

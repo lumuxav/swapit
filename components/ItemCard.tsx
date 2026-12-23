@@ -1,5 +1,5 @@
 "use client";
-import { T } from "@/components/Language";
+import { T, useLanguage } from "@/components/Language";
 
 import Link from "next/link";
 import { Heart, MapPin, PackageOpen } from "lucide-react";
@@ -19,6 +19,8 @@ export function Sample({ index }: { index: number }) {
   );
 }
 export function Photo({ item }: { item: Listing }) {
+  const { t } = useLanguage();
+
   const { demo } = useMarket();
   const index = Number(item.id.slice(-3)) - 101;
   if (item.photo?.startsWith("data:image/jpeg;base64,"))
@@ -33,18 +35,20 @@ export function Photo({ item }: { item: Listing }) {
   return (
     <div className="no-photo">
       <PackageOpen size={38} />
-      {item.category}
+      {t(item.category)}
     </div>
   );
 }
 export function Favourite({ id }: { id: string }) {
+  const { t } = useLanguage();
+
   const { saved, save } = useMarket(),
     on = saved.includes(id);
   return (
     <button
       className={"fav " + (on ? "on" : "")}
       aria-pressed={on}
-      aria-label={on ? "Remove from saved" : "Save listing"}
+      aria-label={t(on ? "Remove from saved" : "Save listing")}
       onClick={() => save(id)}
     >
       <Heart size={19} fill={on ? "currentColor" : "none"} />
@@ -52,17 +56,23 @@ export function Favourite({ id }: { id: string }) {
   );
 }
 export function ItemCard({ item }: { item: Listing }) {
+  const { t } = useLanguage();
+
   return (
     <article className="card">
       <Link href={"/item/" + item.id}>
         <div className="visual">
           <Photo item={item} />
           {item.condition && (
-            <span className="condition">{item.condition}</span>
+            <span className="condition">{t(item.condition)}</span>
           )}
         </div>
         <div className="cardbody">
-          {item.shared_group && <span className="tag">In your group</span>}
+          {item.shared_group && (
+            <span className="tag">
+              <T>In your group</T>
+            </span>
+          )}
           <div className="exchangeCard">
             <div>
               <small>
@@ -74,16 +84,16 @@ export function ItemCard({ item }: { item: Listing }) {
               <small>
                 <T>Wants</T>
               </small>
-              <strong>{item.wants || "Offers"}</strong>
+              <strong>{item.wants || t("Offers")}</strong>
             </div>
           </div>
-          <span className="price">{formatUgx(item.est_value_ugx)}</span>
+          <span className="price">{t(formatUgx(item.est_value_ugx))}</span>
           <div className="meta">
             <span>
               <MapPin size={14} />
               {item.area || "Uganda"}
             </span>
-            <span>{formatPostedDate(item.created_at)}</span>
+            <span>{formatPostedDate(item.created_at, t)}</span>
           </div>
         </div>
       </Link>

@@ -26,7 +26,7 @@ function Dashboard() {
     request,
   } = useMarket();
   const { error, busy, run } = useTask();
-  const { t: translate } = useLanguage();
+  const { t } = useLanguage();
   const [tab, setTab] = useState("Current");
   const cycles = chains.filter(
     (c) => ["pending", "accepted"].includes(c.status) === (tab === "Current"),
@@ -47,13 +47,13 @@ function Dashboard() {
       <div className="dashboard">
         <section className="stack">
           <div className="pills">
-            {["Current", "History"].map((t) => (
+            {["Current", "History"].map((label) => (
               <button
-                key={translate(t)}
-                className={tab === t ? "selected" : ""}
-                onClick={() => setTab(t)}
+                key={label}
+                className={tab === label ? "selected" : ""}
+                onClick={() => setTab(label)}
               >
-                {translate(t)}
+                {t(label)}
               </button>
             ))}
           </div>
@@ -65,9 +65,11 @@ function Dashboard() {
           ) : (
             <div className="empty">
               <h3>
-                {tab === "Current"
-                  ? "No active proposals"
-                  : "No previous swaps"}
+                {t(
+                  tab === "Current"
+                    ? "No active proposals"
+                    : "No previous swaps",
+                )}
               </h3>
               <Link className="btn" href="/">
                 <T>Find a swap</T>
@@ -79,7 +81,11 @@ function Dashboard() {
           <h2>
             <T>My listings</T>
           </h2>
-          {!items.length && <p>Post something you’d like to trade.</p>}
+          {!items.length && (
+            <p>
+              <T>Post something you’d like to trade.</T>
+            </p>
+          )}
           {items.map((i) => (
             <div key={i.id} className="listing">
               <div className="visual">
@@ -100,7 +106,9 @@ function Dashboard() {
                       onClick={() => {
                         if (
                           confirm(
-                            "Close this listing and cancel its pending offers?",
+                            t(
+                              "Close this listing and cancel its pending offers?",
+                            ),
                           )
                         )
                           void run(async () => {
@@ -113,14 +121,16 @@ function Dashboard() {
                     </button>
                   </div>
                 ) : (
-                  <p>Reserved</p>
+                  <p>
+                    <T>Reserved</T>
+                  </p>
                 )}
               </div>
             </div>
           ))}
           <Feedback error={error} />
           <Link className="alt" href="/post">
-            + Post item
+            <T>+ Post item</T>
           </Link>
         </aside>
       </div>
@@ -128,6 +138,8 @@ function Dashboard() {
   );
 }
 function Trade({ swap: s }: { swap: Swap }) {
+  const { t } = useLanguage();
+
   const { request, refresh } = useMarket(),
     { error, busy, run } = useTask();
   const [code, setCode] = useState("");
@@ -137,18 +149,20 @@ function Trade({ swap: s }: { swap: Swap }) {
     if (
       action === "confirm" &&
       !confirm(
-        "Have you received and inspected the item? Your confirmation cannot be undone.",
+        t(
+          "Have you received and inspected the item? Your confirmation cannot be undone.",
+        ),
       )
     )
       return;
     if (
       action === "accept" &&
-      !confirm("Reserve both items and decline other offers for them?")
+      !confirm(t("Reserve both items and decline other offers for them?"))
     )
       return;
     if (
       ["cancel", "decline"].includes(action) &&
-      !confirm("End this proposal?")
+      !confirm(t("End this proposal?"))
     )
       return;
     void run(async () => {
@@ -163,9 +177,9 @@ function Trade({ swap: s }: { swap: Swap }) {
   return (
     <article className="panel stack">
       <div className="meta">
-        <span className="tag">{s.status}</span>
+        <span className="tag">{t(s.status)}</span>
         <strong>
-          {s.outgoing ? "To" : "From"}{" "}
+          {t(s.outgoing ? "To" : "From")}{" "}
           {s.member_id ? (
             <Link href={"/member/" + s.member_id}>{s.name}</Link>
           ) : (
@@ -186,8 +200,12 @@ function Trade({ swap: s }: { swap: Swap }) {
       </div>
       {s.amount > 0 && (
         <strong>
-          {s.iPay ? "You add" : s.name + " adds"} {formatUgx(s.amount)} at
-          handover
+          {t(
+            s.iPay
+              ? "You add {amount} at handover"
+              : "{name} adds {amount} at handover",
+            { name: s.name, amount: formatUgx(s.amount) },
+          )}
         </strong>
       )}
       {s.contact && (
@@ -202,7 +220,9 @@ function Trade({ swap: s }: { swap: Swap }) {
       )}
       <Report kind="swap" subject={s.id} accepted={s.status === "accepted"} />
       {s.disputed && (
-        <div className="safety">Under review. Do not hand over your item.</div>
+        <div className="safety">
+          <T>Under review. Do not hand over your item.</T>
+        </div>
       )}
       {s.note && <p className="copy">{s.note}</p>}
       {s.status === "pending" &&
@@ -250,7 +270,9 @@ function Trade({ swap: s }: { swap: Swap }) {
                 </p>
               ))
             ) : (
-              <p>Agree on a time and meet in a public place.</p>
+              <p>
+                <T>Agree on a time and meet in a public place.</T>
+              </p>
             )}
           </div>
           <form
@@ -267,14 +289,14 @@ function Trade({ swap: s }: { swap: Swap }) {
             <input
               value={text}
               onChange={(e) => setText(e.target.value)}
-              placeholder="Write a message"
-              aria-label="Message"
+              placeholder={t("Write a message")}
+              aria-label={t("Message")}
               required
               maxLength={500}
             />
             <button
               disabled={busy || !text.trim()}
-              aria-label="Send message"
+              aria-label={t("Send message")}
               className="btn"
             >
               <Send size={18} />
@@ -284,12 +306,18 @@ function Trade({ swap: s }: { swap: Swap }) {
             <CodeEntry code={s.code} value={code} change={setCode} />
           )}
           {s.confirmed ? (
-            <p>Waiting for {s.name} to confirm the exchange.</p>
+            <p>
+              {t("Waiting for {name} to confirm the exchange.", {
+                name: s.name,
+              })}
+            </p>
           ) : (
             <>
               <p>
-                {s.partnerConfirmed ? "Your swap partner has confirmed. " : ""}
-                Confirm only after inspecting and receiving the item.
+                {s.partnerConfirmed
+                  ? t("Your swap partner has confirmed.") + " "
+                  : ""}
+                <T>Confirm only after inspecting and receiving the item.</T>
               </p>
               <div className="actions">
                 <button
@@ -315,7 +343,7 @@ function Trade({ swap: s }: { swap: Swap }) {
       )}
       {s.status === "completed" &&
         (s.stars ? (
-          <p>You rated this swap {s.stars}/5.</p>
+          <p>{t("You rated this swap {n}/5.", { n: s.stars })}</p>
         ) : (
           <form
             className="stack"
@@ -332,12 +360,16 @@ function Trade({ swap: s }: { swap: Swap }) {
               });
             }}
           >
-            <div className="reviewStars" role="group" aria-label="Rate swap">
+            <div
+              className="reviewStars"
+              role="group"
+              aria-label={t("Rate swap")}
+            >
               {[1, 2, 3, 4, 5].map((n) => (
                 <button
                   type="button"
                   key={n}
-                  aria-label={"Rate " + n + " stars"}
+                  aria-label={t("Rate {n} stars", { n })}
                   aria-pressed={n === rating}
                   onClick={() => setRating(n)}
                 >
@@ -346,15 +378,17 @@ function Trade({ swap: s }: { swap: Swap }) {
               ))}
             </div>
             <label>
-              Public review (optional)
+              <T>Public review (optional)</T>
               <textarea
                 name="comment"
                 maxLength={240}
-                placeholder="How did the swap go? Leave out personal details."
+                placeholder={t(
+                  "How did the swap go? Leave out personal details.",
+                )}
               />
             </label>
             <button className="btn" disabled={!rating || busy}>
-              Publish rating
+              <T>Publish rating</T>
             </button>
           </form>
         ))}

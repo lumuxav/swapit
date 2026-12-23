@@ -15,18 +15,21 @@ export function useServices() {
   return flags;
 }
 export async function service(
-  path: "value" | "photo" | "verification" | "sms",
+  path: "value" | "photo" | "verification" | "sms" | "withdrawal",
   data: Record<string, unknown>,
 ) {
   const token = (await client().auth.token()).data?.token;
   if (!token) throw Error("Please log in again.");
-  const r = await fetch("/api/" + path, {
-    method: "POST",
+  const remove = path === "withdrawal";
+  const r = await fetch("/api/" + (remove ? "verification" : path), {
+    method: remove ? "DELETE" : "POST",
     headers: {
       authorization: "Bearer " + token,
       "content-type": "application/json",
     },
-    body: JSON.stringify(data),
+    body: remove ? undefined : JSON.stringify(data),
+    cache: "no-store",
+    redirect: "error",
     signal: AbortSignal.timeout(30000),
   });
   const result = await r.json();

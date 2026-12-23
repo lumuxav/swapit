@@ -21,6 +21,8 @@ export default function Matches() {
   );
 }
 function Search() {
+  const { t } = useLanguage();
+
   const { request, dashboard } = useMarket();
   const [rows, setRows] = useState<Entry[]>([]),
     [error, setError] = useState(""),
@@ -70,7 +72,7 @@ function Search() {
         </h1>
         <button
           className="alt"
-          aria-label="Refresh matches"
+          aria-label={t("Refresh matches")}
           onClick={() => retry(key + 1)}
         >
           <RefreshCw size={17} />
@@ -83,8 +85,10 @@ function Search() {
             <T>What can you offer?</T>
           </h2>
           <p>
-            List an item and tell us what you want. We’ll look for two-way and
-            three-way swaps.
+            <T>
+              List an item and tell us what you want. We’ll look for two-way and
+              three-way swaps.
+            </T>
           </p>
           <Link className="btn" href="/post">
             <T>Post an item</T>
@@ -111,19 +115,26 @@ function Search() {
               <T>Looking for</T> <strong>{current.wants}</strong>
             </div>
             <small>
-              Suggestions use words and categories. Check condition and value
-              with the other members.
+              <T>
+                Suggestions use words and categories. Check condition and value
+                with the other members.
+              </T>
             </small>
           </div>
           {error ? (
             <Feedback error={error} />
           ) : loading ? (
-            <p role="status">Checking open listings…</p>
+            <p role="status">
+              <T>Checking open listings…</T>
+            </p>
           ) : all.length ? (
             <>
               <h2>
-                {found.direct.length} direct · {found.chains.length}
-                {found.chains.length === 60 ? "+" : ""} three-way
+                {t("{direct} direct · {three} three-way", {
+                  direct: found.direct.length,
+                  three:
+                    found.chains.length === 60 ? "60+" : found.chains.length,
+                })}
               </h2>
               <div className="matchGrid">
                 {all.map((m) => (
@@ -136,10 +147,14 @@ function Search() {
             </>
           ) : (
             <div className="empty">
-              <h3>No matching swaps yet</h3>
+              <h3>
+                <T>No matching swaps yet</T>
+              </h3>
               <p>
-                Try a shorter item name in your wants, such as “phone” or
-                “laptop”.
+                <T>
+                  Try a shorter item name in your wants, such as “phone” or
+                  “laptop”.
+                </T>
               </p>
               <Link className="alt" href={"/post?edit=" + current.id}>
                 <T>Edit listing</T>
@@ -170,19 +185,23 @@ function Match({ match: { offer, target, third } }: { match: Suggestion }) {
       </h3>
       <div className="facts">
         <MapPin size={16} />
-        {target.area} · {formatUgx(target.est_value_ugx)}
+        {target.area} · {t(formatUgx(target.est_value_ugx))}
       </div>
       {rows.map((i, n) => (
         <div key={i.id} className="leg">
-          <strong>{i.mine ? "You" : i.member}</strong> give{i.mine ? "" : "s"}{" "}
-          <Link href={"/item/" + i.id}>{i.title}</Link> and receive
-          {i.mine ? "" : "s"} {rows[(n + 1) % rows.length].title}
+          <strong>{i.mine ? t("You") : i.member}</strong>{" "}
+          {t(i.mine ? "give" : "gives")}{" "}
+          <Link href={"/item/" + i.id}>{i.title}</Link>{" "}
+          {t(i.mine ? "and receive" : "and receives")}{" "}
+          {rows[(n + 1) % rows.length].title}
         </div>
       ))}
       {min > 0 && Math.max(...values) - min > min * MAX_GAP && (
         <div className="safety">
-          Estimated values differ by more than 30%. Compare carefully. Only
-          direct swaps support top-ups.
+          <T>
+            Estimated values differ by more than 30%. Compare carefully. Only
+            direct swaps support top-ups.
+          </T>
         </div>
       )}
       {third ? (

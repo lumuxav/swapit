@@ -1,5 +1,5 @@
 "use client";
-import { T } from "@/components/Language";
+import { T, useLanguage } from "@/components/Language";
 
 import { useState } from "react";
 import { Flag } from "lucide-react";
@@ -19,15 +19,23 @@ export function Report({
   people?: { name: string; member_id: string; mine: boolean }[];
   accepted?: boolean;
 }) {
+  const { t } = useLanguage();
+
   const { user, request, refresh } = useMarket(),
     { error, busy, run } = useTask();
   const [sent, setSent] = useState(false);
   if (!user) return null;
-  if (sent) return <p role="status">Report submitted for review.</p>;
+  if (sent)
+    return (
+      <p role="status">
+        <T>Report submitted for review.</T>
+      </p>
+    );
   return (
     <details>
       <summary>
-        <Flag size={15} /> Report {kind === "member" ? "profile" : "swap"}
+        <Flag size={15} />{" "}
+        {t(kind === "member" ? "Report profile" : "Report swap")}
       </summary>
       <form
         className="stack"
@@ -48,9 +56,11 @@ export function Report({
       >
         {people && (
           <label>
-            Who are you reporting?
+            <T>Who are you reporting?</T>
             <select name="member" required>
-              <option value="">Choose member</option>
+              <option value="">
+                <T>Choose member</T>
+              </option>
               {people
                 .filter((p) => !p.mine)
                 .map((p) => (
@@ -63,34 +73,42 @@ export function Report({
         )}
         {accepted && (
           <p>
-            Reporting this exchange pauses handover confirmation for everyone
-            while it is reviewed.
+            <T>
+              Reporting this exchange pauses handover confirmation for everyone
+              while it is reviewed.
+            </T>
           </p>
         )}
         <label>
-          What happened?
+          <T>What happened?</T>
           <textarea name="reason" minLength={3} maxLength={300} required />
         </label>
         <Feedback error={error} />
         <button disabled={busy} className="alt">
-          Submit report
+          <T>Submit report</T>
         </button>
       </form>
     </details>
   );
 }
 export function Limit() {
+  const { t } = useLanguage();
+
   const {
     dashboard: { profile },
   } = useMarket();
   return profile && profile.completed_swaps < STARTER_SWAPS ? (
     <div className="safety">
-      Until everyone has completed {STARTER_SWAPS} swaps, each item must be
-      worth {formatUgx(NEW_ACCOUNT_LIMIT)} or less.
+      {t(
+        "Until everyone has completed {count} swaps, each item must be worth {limit} or less.",
+        { count: STARTER_SWAPS, limit: formatUgx(NEW_ACCOUNT_LIMIT) },
+      )}
     </div>
   ) : null;
 }
 export function AccountSafety() {
+  const { t } = useLanguage();
+
   const {
       dashboard: { profile },
       request,
@@ -107,7 +125,9 @@ export function AccountSafety() {
         <T>Privacy and safety</T>
       </h2>
       <Limit />
-      <Link href="/privacy">How your information is used</Link>
+      <Link href="/privacy">
+        <T>How your information is used</T>
+      </Link>
       <button
         className="alt"
         disabled={busy}
@@ -115,16 +135,18 @@ export function AccountSafety() {
           run(async () => setReports(await request("sw_my_reports")))
         }
       >
-        View my reports
+        <T>View my reports</T>
       </button>
       {reports &&
         (!reports.length ? (
-          <p>No reports submitted.</p>
+          <p>
+            <T>No reports submitted.</T>
+          </p>
         ) : (
           reports.map((r, i) => (
             <p key={i}>
               <strong>
-                {r.kind} · {r.resolved ? "Reviewed" : "Submitted"}
+                {t(r.kind)} · {t(r.resolved ? "Reviewed" : "Submitted")}
               </strong>
               <br />
               {r.reason}
@@ -134,17 +156,23 @@ export function AccountSafety() {
       {!demo &&
         (profile?.deletion_requested_at ? (
           <p role="status">
-            Your deletion request is pending review. Your public profile is
-            hidden.
+            <T>
+              Your deletion request is pending review. Your public profile is
+              hidden.
+            </T>
           </p>
         ) : (
           <details>
-            <summary>Request account deletion</summary>
+            <summary>
+              <T>Request account deletion</T>
+            </summary>
             <div className="stack">
               <p>
-                This hides your profile and listings, removes your phone number
-                and pauses trading. An operator must finish removing the account
-                and related records.
+                <T>
+                  This hides your profile and listings, removes your phone
+                  number and pauses trading. An operator must finish removing
+                  the account and related records.
+                </T>
               </p>
               <button
                 className="alt"
@@ -152,7 +180,7 @@ export function AccountSafety() {
                 onClick={() => {
                   if (
                     confirm(
-                      "Request account deletion and hide your listings now?",
+                      t("Request account deletion and hide your listings now?"),
                     )
                   )
                     void run(async () => {
@@ -161,7 +189,7 @@ export function AccountSafety() {
                     });
                 }}
               >
-                Request deletion
+                <T>Request deletion</T>
               </button>
             </div>
           </details>

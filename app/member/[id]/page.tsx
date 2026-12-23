@@ -1,5 +1,5 @@
 "use client";
-import { T } from "@/components/Language";
+import { T, useLanguage } from "@/components/Language";
 
 import { Report } from "@/components/Safety";
 import { useState, useEffect } from "react";
@@ -16,6 +16,8 @@ export default function Member() {
   return <Page key={id} id={id} />;
 }
 function Page({ id }: { id: string }) {
+  const { t } = useLanguage();
+
   const { ready, request, dashboard } = useMarket();
   const [member, setMember] = useState<PublicMember | null>(null),
     [error, setError] = useState(""),
@@ -49,13 +51,15 @@ function Page({ id }: { id: string }) {
       </Link>
       {error ? (
         <div className="empty" role="alert">
-          {error}
+          {t(error)}
           <button className="alt" onClick={() => retry(key + 1)}>
             <T>Retry</T>
           </button>
         </div>
       ) : !member ? (
-        <div className="empty">Loading profile…</div>
+        <div className="empty">
+          <T>Loading profile…</T>
+        </div>
       ) : (
         <>
           <section className="memberHero stack">
@@ -73,7 +77,7 @@ function Page({ id }: { id: string }) {
               </div>
               {me && (
                 <Link className="alt" href="/account">
-                  Edit profile
+                  <T>Edit profile</T>
                 </Link>
               )}
             </div>
@@ -91,14 +95,14 @@ function Page({ id }: { id: string }) {
                   <Stars value={member.avg_rating} />
                 </strong>
                 {member.rating_count}{" "}
-                {member.rating_count === 1 ? "review" : "reviews"}
+                {t(member.rating_count === 1 ? "review" : "reviews")}
               </div>
             </div>
             <small>
               {member.verification_level === 1
-                ? "This member’s identity has not been checked. "
+                ? t("This member’s identity has not been checked.") + " "
                 : ""}
-              Meet in public and check both items before you confirm.
+              <T>Meet in public and check both items before you confirm.</T>
             </small>
           </section>
           {!me && <Report kind="member" subject={id} />}
@@ -112,7 +116,9 @@ function Page({ id }: { id: string }) {
               ))}
             </div>
           ) : (
-            <p>No open listings yet.</p>
+            <p>
+              <T>No open listings yet.</T>
+            </p>
           )}
           {(offset > 0 || member.open_count > 6) && (
             <div className="pager">
@@ -133,12 +139,15 @@ function Page({ id }: { id: string }) {
           </h2>
           {!member.reviews.length && (
             <div className="empty">
-              Members can leave a review after a completed swap.
+              <T>Members can leave a review after a completed swap.</T>
             </div>
           )}
           {member.reviews.map((r, i) => (
             <article key={i} className="panel stack">
-              <div className="stars" aria-label={r.stars + " stars"}>
+              <div
+                className="stars"
+                aria-label={t("{n} stars", { n: r.stars })}
+              >
                 {[1, 2, 3, 4, 5].map((n) => (
                   <Star
                     key={n}
@@ -146,7 +155,9 @@ function Page({ id }: { id: string }) {
                     fill={n <= r.stars ? "currentColor" : "none"}
                   />
                 ))}
-                <span>Completed swap</span>
+                <span>
+                  <T>Completed swap</T>
+                </span>
               </div>
               {r.comment && <p>{r.comment}</p>}
             </article>

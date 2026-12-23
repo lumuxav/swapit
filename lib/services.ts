@@ -34,13 +34,17 @@ export function sqlClient() {
   return neon(env.SWAPIT_SERVER_DATABASE_URL!);
 }
 export const fail = (error: string, status = 400) =>
-  Response.json({ error }, { status });
+  Response.json(
+    { error },
+    { status, headers: { "Cache-Control": "private, no-store" } },
+  );
 export async function authorize(
   req: Request,
-  service: keyof typeof services,
+  service: keyof typeof services | "withdrawal",
   limit: number,
 ) {
-  if (!services[service]) return fail("This service isn't set up yet.", 503);
+  if (!(service === "withdrawal" ? services.photos : services[service]))
+    return fail("This service isn't set up yet.", 503);
   const authorization = req.headers.get("authorization");
   if (!authorization?.startsWith("Bearer ")) return fail("Log in first.", 401);
   const url = env.NEXT_PUBLIC_NEON_DATA_API_URL?.trim().replace(/\/+$/, "");
@@ -89,7 +93,11 @@ export function jpeg(raw: unknown) {
   )
     throw Error("Invalid photo");
   const data = Buffer.from(raw.split(",")[1], "base64");
-  if (data.length < 50 || data.readUInt16BE(data.length - 2) !== 0xffd9)
+  if (
+    data.length < 50 ||
+    data.readUInt16BE(0) !== 0xffd8 ||
+    data.readUInt16BE(data.length - 2) !== 0xffd9
+  )
     throw Error("Invalid JPEG");
   return data;
 }
@@ -105,11 +113,17 @@ export async function put(Bucket: string, Key: string, Body: Buffer) {
   );
 }
 export async function purge(prefix: string) {
-  for (const name of ["id", "selfie"])
-    await bucket().send(
-      new DeleteObjectCommand({
-        Bucket: "swapit-id-review",
-        Key: prefix + "/" + name + ".jpg",
-      }),
-    );
+  const store = bucket();
+  const results = await Promise.allSettled(
+    ["id", "selfie"].map((name) =>
+      store.send(
+        new DeleteObjectCommand({
+          Bucket: "swapit-id-review",
+          Key: prefix + "/" + name + ".jpg",
+        }),
+      ),
+    ),
+  );
+  if (results.some((result) => result.status === "rejected"))
+    throw Error("Cleanup failed.");
 }

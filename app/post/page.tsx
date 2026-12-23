@@ -58,7 +58,9 @@ function Editor() {
   }, [id, request]);
   if (id && !item)
     return (
-      <div className="empty">This listing is unavailable for editing.</div>
+      <div className="empty">
+        <T>This listing is unavailable for editing.</T>
+      </div>
     );
   return (
     <form
@@ -108,22 +110,24 @@ function Editor() {
     >
       <h1>{t(id ? "Edit listing" : "Post an item")}</h1>
       <p>
-        {id
-          ? "Saving changes cancels pending offers for this listing."
-          : "Describe what you have and what you’d like in return."}
+        {t(
+          id
+            ? "Saving changes cancels pending offers for this listing."
+            : "Describe what you have and what you’d like in return.",
+        )}
       </p>
       <Limit />
       <label className="upload">
         {photo ? (
-          <img src={photo} alt="Listing preview" />
+          <img src={photo} alt={t("Listing preview")} />
         ) : (
           <Camera size={30} />
         )}
         <span>
-          {t(photo ? "Replace photo" : "Add a photo")} · JPG, PNG or WebP
+          {t(photo ? "Replace photo" : "Add a photo")} <T>· JPG, PNG or WebP</T>
         </span>
         <input
-          aria-label="Listing photo"
+          aria-label={t("Listing photo")}
           type="file"
           accept="image/jpeg,image/png,image/webp"
           disabled={busy}
@@ -154,16 +158,18 @@ function Editor() {
                 type="button"
                 key={i}
                 onClick={() => setExtra(extra.filter((_, n) => n !== i))}
-                aria-label={"Remove photo " + (i + 2)}
+                aria-label={t("Remove photo {n}", { n: i + 2 })}
               >
                 <img src={src} alt="" />
-                <span>Remove</span>
+                <span>
+                  <T>Remove</T>
+                </span>
               </button>
             ))}
           </div>
           {extra.length < 3 && (
             <label>
-              Add more photos (up to four total)
+              <T>Add more photos (up to four total)</T>
               <input
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
@@ -190,7 +196,7 @@ function Editor() {
         <input
           name="title"
           defaultValue={item?.title}
-          placeholder="e.g. iPhone 12, 128 GB"
+          placeholder={t("e.g. iPhone 12, 128 GB")}
           required
           minLength={2}
           maxLength={90}
@@ -201,7 +207,7 @@ function Editor() {
         <input
           name="wants"
           defaultValue={item?.wants || ""}
-          placeholder="e.g. A laptop or a camera"
+          placeholder={t("e.g. A laptop or a camera")}
           required
           minLength={2}
           maxLength={100}
@@ -251,7 +257,7 @@ function Editor() {
         <textarea
           name="description"
           rows={4}
-          placeholder="Share useful details and mention any faults."
+          placeholder={t("Share useful details and mention any faults.")}
           maxLength={700}
           defaultValue={item?.description || ""}
         />
@@ -259,8 +265,10 @@ function Editor() {
       {services.value && (
         <>
           <small>
-            For an optional AI estimate, share just the title, category and
-            condition with Anthropic. Estimates can be wrong.
+            <T>
+              For an optional AI estimate, share just the title, category and
+              condition with Anthropic. Estimates can be wrong.
+            </T>
           </small>
           <button
             className="alt"
@@ -279,21 +287,27 @@ function Editor() {
               });
             }}
           >
-            Suggest a UGX range
+            <T>Suggest a UGX range</T>
           </button>
-          {estimate && <p role="status">Rough estimate · {estimate}</p>}
+          {estimate && (
+            <p role="status">
+              <T>Rough estimate ·</T> {estimate}
+            </p>
+          )}
         </>
       )}
       <p>
-        Keep phone numbers, home addresses and personal documents out of your
-        listing.
+        <T>
+          Keep phone numbers, home addresses and personal documents out of your
+          listing.
+        </T>
       </p>
       <Feedback error={error} />
       <button className="btn" disabled={busy || loading}>
         {t(busy ? "Please wait…" : id ? "Save changes" : "Publish listing")}
       </button>
       <Link className="quiet" href={id ? "/swaps" : "/"}>
-        Cancel
+        <T>Cancel</T>
       </Link>
     </form>
   );

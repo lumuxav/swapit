@@ -1,9 +1,10 @@
 "use client";
-import { T } from "@/components/Language";
+import { T, useLanguage } from "@/components/Language";
 
 import { Private, Feedback, useTask } from "@/components/Forms";
 import { useMarket } from "@/components/Market";
 import Link from "next/link";
+import { translateAlert } from "@/lib/luganda";
 import { Bell } from "lucide-react";
 export default function Alerts() {
   return (
@@ -13,6 +14,8 @@ export default function Alerts() {
   );
 }
 function Inbox() {
+  const { t } = useLanguage();
+
   const {
       dashboard: { alerts },
       request,
@@ -44,8 +47,12 @@ function Inbox() {
       {alerts.length === 0 && (
         <div className="empty">
           <Bell />
-          <h3>You’re up to date</h3>
-          <p>Swap activity and group decisions will appear here.</p>
+          <h3>
+            <T>You’re up to date</T>
+          </h3>
+          <p>
+            <T>Swap activity and group decisions will appear here.</T>
+          </p>
         </div>
       )}
       {alerts.map((a) => (
@@ -53,10 +60,10 @@ function Inbox() {
           <div className="facts">
             {!a.seen && (
               <span className="tag">
-                <T>New</T>
+                <T>New alert</T>
               </span>
             )}
-            <strong>{a.body}</strong>
+            <strong>{translateAlert(a.body, t)}</strong>
           </div>
           <small>{new Date(a.created_at).toLocaleString("en-UG")}</small>
         </Link>

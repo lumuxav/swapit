@@ -1,5 +1,5 @@
 "use client";
-import { T } from "@/components/Language";
+import { T, useLanguage } from "@/components/Language";
 
 import { useState, useEffect } from "react";
 import { Private, Feedback, useTask } from "@/components/Forms";
@@ -22,6 +22,8 @@ export default function Groups() {
   );
 }
 function Directory() {
+  const { t } = useLanguage();
+
   const { request, refresh } = useMarket(),
     { busy, error, run } = useTask();
   const [groups, setGroups] = useState<Group[] | null>(null),
@@ -58,11 +60,15 @@ function Directory() {
         <T>Swap groups</T>
       </h1>
       <p>
-        Join a community to see which listings come from fellow members.
-        Listings remain public. A group admin reviews every request.
+        <T>
+          Join a community to see which listings come from fellow members.
+          Listings remain public. A group admin reviews every request.
+        </T>
       </p>
       <details className="panel">
-        <summary>+ Create a group</summary>
+        <summary>
+          <T>+ Create a group</T>
+        </summary>
         <form
           className="stack"
           onSubmit={(e) => {
@@ -75,7 +81,7 @@ function Directory() {
             <input name="name" required minLength={3} maxLength={50} />
           </label>
           <label>
-            Who is it for?
+            <T>Who is it for?</T>
             <textarea name="description" maxLength={200} />
           </label>
           <button className="btn" disabled={busy}>
@@ -84,16 +90,20 @@ function Directory() {
         </form>
       </details>
       <input
-        aria-label="Find a group"
-        placeholder="Find a group"
+        aria-label={t("Find a group")}
+        placeholder={t("Find a group")}
         value={term}
         onChange={(e) => search(e.target.value)}
       />
       <Feedback error={error} />
-      {groups === null && !error && <p>Loading groups…</p>}
+      {groups === null && !error && (
+        <p>
+          <T>Loading groups…</T>
+        </p>
+      )}
       {groups?.length === 0 && (
         <div className="empty">
-          No groups yet. Create a group for your campus or neighbourhood.
+          <T>No groups yet. Create a group for your campus or neighbourhood.</T>
         </div>
       )}
       {groups
@@ -105,13 +115,17 @@ function Directory() {
             <div className="facts">
               <h2>{g.name}</h2>
               <span className="tag">
-                {g.size} {g.size === 1 ? "member" : "members"}
+                {t(g.size === 1 ? "{n} member" : "{n} members", { n: g.size })}
               </span>
             </div>
             <p>{g.description}</p>
             {g.admin ? (
               <>
-                <strong>Group admin · {g.requests?.length} requests</strong>
+                <strong>
+                  {t("Group admin · {n} requests", {
+                    n: g.requests?.length ?? 0,
+                  })}
+                </strong>
                 {g.requests?.map((u) => (
                   <div className="facts" key={u.id}>
                     <Link href={"/member/" + u.id}>{u.name}</Link>
@@ -133,22 +147,28 @@ function Directory() {
                 ))}
               </>
             ) : g.membership === "declined" ? (
-              <p>Request declined</p>
+              <p>
+                <T>Request declined</T>
+              </p>
             ) : g.membership ? (
               <>
                 <p>
-                  {g.membership === "approved"
-                    ? "Member"
-                    : "Waiting for approval"}
+                  {t(
+                    g.membership === "approved"
+                      ? "Member"
+                      : "Waiting for approval",
+                  )}
                 </p>
                 <button
                   className="alt"
                   disabled={busy}
                   onClick={() => act("leave", g.id)}
                 >
-                  {g.membership === "approved"
-                    ? "Leave group"
-                    : "Withdraw request"}
+                  {t(
+                    g.membership === "approved"
+                      ? "Leave group"
+                      : "Withdraw request",
+                  )}
                 </button>
               </>
             ) : (

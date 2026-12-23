@@ -1,5 +1,5 @@
 "use client";
-import { T } from "@/components/Language";
+import { T, useLanguage } from "@/components/Language";
 
 import { useState } from "react";
 import { service, useServices } from "@/lib/optional";
@@ -8,12 +8,15 @@ import { Feedback, useTask } from "./Forms";
 import { compress } from "@/lib/photo";
 import { NEW_ACCOUNT_LIMIT } from "@/lib/config";
 export function Verification() {
+  const { t } = useLanguage();
+
   const {
     dashboard: { profile, items, pending_id },
     refresh,
   } = useMarket();
   const flags = useServices(),
     [sent, setSent] = useState(false),
+    [notice, setNotice] = useState(""),
     [level, setLevel] = useState(profile?.verification_level === 2 ? 3 : 2);
   const { busy, error, run } = useTask();
   if (!profile?.accepted_at || profile.status !== "active") return null;
@@ -29,11 +32,13 @@ export function Verification() {
         <T>Verification</T>
       </h2>
       <p>
-        {profile.phone_verified_at
-          ? "Phone verified"
-          : profile.phone
-            ? "Phone saved · not verified"
-            : "No phone number saved"}
+        {t(
+          profile.phone_verified_at
+            ? "Phone verified"
+            : profile.phone
+              ? "Phone saved · not verified"
+              : "No phone number saved",
+        )}
       </p>
       {flags.sms &&
         profile.phone &&
@@ -51,7 +56,7 @@ export function Verification() {
             }}
           >
             <label>
-              SMS code
+              <T>SMS code</T>
               <input
                 required
                 name="code"
@@ -61,14 +66,14 @@ export function Verification() {
               />
             </label>
             <button className="btn" disabled={busy}>
-              Verify phone
+              <T>Verify phone</T>
             </button>
             <button
               type="button"
               className="quiet"
               onClick={() => setSent(false)}
             >
-              Start again
+              <T>Start again</T>
             </button>
           </form>
         ) : (
@@ -82,28 +87,63 @@ export function Verification() {
               })
             }
           >
-            Send verification SMS
+            <T>Send verification SMS</T>
           </button>
         ))}
       <p>
-        {profile.verification_level === 1
-          ? "Basic member · identity not checked"
-          : profile.verification_level === 2
-            ? "ID checked"
-            : "Trusted member"}
+        {t(
+          profile.verification_level === 1
+            ? "Basic member · identity not checked"
+            : profile.verification_level === 2
+              ? "ID checked"
+              : "Trusted member",
+        )}
       </p>
+      {notice && <p role="status">{t(notice)}</p>}
       {pending_id ? (
-        <p>Identity review pending.</p>
+        <>
+          <p>
+            <T>Identity review pending.</T>
+          </p>
+          {flags.photos && (
+            <button
+              className="alt"
+              disabled={busy}
+              onClick={() => {
+                if (
+                  !confirm(
+                    t("Withdraw your request and remove the submitted photos?"),
+                  )
+                )
+                  return;
+                void run(async () => {
+                  const result = await service("withdrawal", {});
+                  setNotice(
+                    result.removed
+                      ? "Review withdrawn. Photos removed."
+                      : "Review withdrawn. Photo removal is pending.",
+                  );
+                  await refresh();
+                });
+              }}
+            >
+              <T>Withdraw ID review</T>
+            </button>
+          )}
+        </>
       ) : (
         canReview && (
           <details>
-            <summary>Optional high-value ID check</summary>
+            <summary>
+              <T>Optional high-value ID check</T>
+            </summary>
             <form
               className="stack"
               onSubmit={(e) => {
                 e.preventDefault();
                 const data = new FormData(e.currentTarget);
                 void run(async () => {
+                  setNotice("");
                   await service("verification", {
                     level,
                     id: await compress(data.get("id") as File),
@@ -118,25 +158,31 @@ export function Verification() {
               }}
             >
               <p>
-                For high-value listings, an operator can check your identity to
-                help other traders assess trust. Photos stay private and are
-                scheduled for removal within seven days. This does not change
-                your first three swaps limit.
+                <T>
+                  For high-value listings, an operator can check your identity
+                  to help other traders assess trust. Photos stay private and
+                  are scheduled for removal within seven days. This does not
+                  change your first three swaps limit.
+                </T>
               </p>
               <label>
-                Type of review
+                <T>Type of review</T>
                 <select
                   value={level}
                   onChange={(e) => setLevel(Number(e.target.value))}
                 >
                   {profile.verification_level === 1 && (
-                    <option value={2}>Student or work ID</option>
+                    <option value={2}>
+                      <T>Student or work ID</T>
+                    </option>
                   )}
-                  <option value={3}>National ID and selfie</option>
+                  <option value={3}>
+                    <T>National ID and selfie</T>
+                  </option>
                 </select>
               </label>
               <label>
-                ID photo
+                <T>ID photo</T>
                 <input
                   type="file"
                   name="id"
@@ -146,7 +192,7 @@ export function Verification() {
               </label>
               {level === 3 && (
                 <label>
-                  Selfie
+                  <T>Selfie</T>
                   <input
                     type="file"
                     name="selfie"
@@ -156,11 +202,11 @@ export function Verification() {
                 </label>
               )}
               <label className="check">
-                <input type="checkbox" name="agree" required />I agree to this
-                private review of my photos.
+                <input type="checkbox" name="agree" required />
+                <T>I agree to this private review of my photos.</T>
               </label>
               <button className="btn" disabled={busy}>
-                Submit for review
+                <T>Submit for review</T>
               </button>
             </form>
           </details>

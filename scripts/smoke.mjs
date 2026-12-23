@@ -70,7 +70,30 @@ try {
   console.log("Moderator-only toolbar, report review and role change passed");
   await button("Luganda").first().click();
   await see("Ebituukana");
+  await link("Amina").click();
+  await see("Ebinkwatako");
+  await page.locator("main a[href='/privacy']").first().click();
+  await see("Ebisigala nga bya kyama");
+  await page.reload();
+  await see("Okutereka n’okusazaamu ebikukwatako");
+  await link("Teekako ekintu").click();
+  await page
+    .locator("select[name=category]")
+    .selectOption({ label: "Amasimu" });
+  await page.locator("input[name=title]").fill("Essimu ya Amina");
   await button("English").first().click();
+  await see("Post an item");
+  assert.equal(
+    await page.locator("select[name=category]").inputValue(),
+    "Phones",
+  );
+  assert.equal(
+    await page.locator("input[name=title]").inputValue(),
+    "Essimu ya Amina",
+  );
+  console.log(
+    "Luganda privacy, saved preference and translated form values passed",
+  );
   await link("Matches").click();
   await see("Direct swap");
   await page
@@ -87,6 +110,9 @@ try {
   await change("Joel");
   await button("Accept 3-way swap").click();
   await page.getByText(/2 of 3 agreed/).waitFor();
+  await button("Luganda").click();
+  await page.getByText(/Abakkirizza bali 2 ku 3/).waitFor();
+  await button("English").click();
   await change("Ruth");
   await button("Accept 3-way swap").click();
   await page.getByText(/0 of 3 confirmed/).waitFor();

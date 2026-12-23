@@ -24,9 +24,11 @@ export function Auth({ signup = false }: { signup?: boolean }) {
   if (ready && user && !verify)
     return (
       <div className="panel narrow stack">
-        <h2>You’re signed in</h2>
+        <h2>
+          <T>You’re signed in</T>
+        </h2>
         <Link className="btn" href="/account">
-          View account
+          <T>View account</T>
         </Link>
       </div>
     );
@@ -109,11 +111,13 @@ export function Auth({ signup = false }: { signup?: boolean }) {
       {verify ? (
         <>
           <p>
-            Follow the verification link sent to {email}, or enter the code
-            below if you received one.
+            {t(
+              "Follow the verification link sent to {email}, or enter the code below if you received one.",
+              { email },
+            )}
           </p>
           <label>
-            Email code
+            <T>Email code</T>
             <input
               name="otp"
               inputMode="numeric"
@@ -135,11 +139,11 @@ export function Auth({ signup = false }: { signup?: boolean }) {
                   throw Error(
                     "Could not send a new code. Please wait and retry.",
                   );
-                alert("Check your email for a new code.");
+                alert(t("Check your email for a new code."));
               })
             }
           >
-            Resend code
+            <T>Resend code</T>
           </button>
         </>
       ) : (
@@ -175,7 +179,7 @@ export function Auth({ signup = false }: { signup?: boolean }) {
               autoComplete={signup ? "new-password" : "current-password"}
               required
               minLength={signup ? 8 : 1}
-              placeholder={signup ? "At least 8 characters" : ""}
+              placeholder={signup ? t("At least 8 characters") : ""}
             />
           </label>
           {signup && (
@@ -192,19 +196,26 @@ export function Auth({ signup = false }: { signup?: boolean }) {
                 />
               </label>
               <small>
-                Used for your account. Sharing it with a swap partner is
-                optional.
+                <T>
+                  Used for your account. Sharing it with a swap partner is
+                  optional.
+                </T>
               </small>
               <label className="check">
-                <input type="checkbox" name="adult" required />I am at least 18
-                years old.
+                <input type="checkbox" name="adult" required />
+                <T>I am at least 18 years old.</T>
               </label>
               <label className="check">
                 <input type="checkbox" name="consent" required />
                 <span>
-                  I agree to the{" "}
-                  <Link href="/privacy">privacy and safety terms</Link> and to
-                  showing my public name, general area and swap history.
+                  <T>I agree to the</T>{" "}
+                  <Link href="/privacy">
+                    <T>privacy and safety terms</T>
+                  </Link>{" "}
+                  <T>
+                    and to showing my public name, general area and swap
+                    history.
+                  </T>
                 </span>
               </label>
             </>

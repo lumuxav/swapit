@@ -1,5 +1,5 @@
 "use client";
-import { T } from "@/components/Language";
+import { T, useLanguage } from "@/components/Language";
 
 import { formatUgx } from "@/lib/format";
 import { MAX_GAP } from "@/lib/config";
@@ -7,6 +7,8 @@ import { meetups } from "@/lib/meetups";
 import type { Listing } from "@/lib/types";
 import { useId } from "react";
 export function Spot({ area }: { area: string | null }) {
+  const { t } = useLanguage();
+
   const id = useId();
   return (
     <label>
@@ -17,21 +19,25 @@ export function Spot({ area }: { area: string | null }) {
         maxLength={100}
         name="place"
         list={id}
-        placeholder={meetups(area)[0]}
+        placeholder={t(meetups(area)[0])}
       />
       <datalist id={id}>
         {meetups(area).map((place) => (
-          <option value={place} key={place} />
+          <option value={t(place)} key={place} />
         ))}
       </datalist>
       <small>
-        Pick a busy entrance in daylight. Agree on the exact place before
-        travelling.
+        <T>
+          Pick a busy entrance in daylight. Agree on the exact place before
+          travelling.
+        </T>
       </small>
     </label>
   );
 }
 export function FairValue({ mine, item }: { mine?: Listing; item: Listing }) {
+  const { t } = useLanguage();
+
   const a = mine?.est_value_ugx || 0,
     b = item.est_value_ugx || 0,
     diff = Math.abs(a - b);
@@ -40,15 +46,19 @@ export function FairValue({ mine, item }: { mine?: Listing; item: Listing }) {
     <div className="stack">
       {!!large && (
         <div className="safety">
-          These estimates differ by more than 30%. The gap is {formatUgx(diff)}.
-          Compare condition before agreeing.
+          {t(
+            "These estimates differ by more than 30%. The gap is {amount}. Compare condition before agreeing.",
+            { amount: formatUgx(diff) },
+          )}
         </div>
       )}
       <details open={!!large}>
-        <summary>Optional UGX top-up</summary>
+        <summary>
+          <T>Optional UGX top-up</T>
+        </summary>
         <div className="stack">
           <label>
-            Amount (UGX)
+            <T>Amount (UGX)</T>
             <input
               name="amount"
               type="number"
@@ -59,15 +69,21 @@ export function FairValue({ mine, item }: { mine?: Listing; item: Listing }) {
             />
           </label>
           <label>
-            Who adds money?
+            <T>Who adds money?</T>
             <select name="payer" defaultValue={a > b ? "partner" : "me"}>
-              <option value="me">I do</option>
-              <option value="partner">The other member</option>
+              <option value="me">
+                <T>I do</T>
+              </option>
+              <option value="partner">
+                <T>The other member</T>
+              </option>
             </select>
           </label>
           <small>
-            SwapIt only records the agreed amount. Never send a deposit. Settle
-            in person after inspection.
+            <T>
+              SwapIt only records the agreed amount. Never send a deposit.
+              Settle in person after inspection.
+            </T>
           </small>
         </div>
       </details>
@@ -101,8 +117,10 @@ export function CodeEntry({
         />
       </label>
       <small>
-        Compare the code in both apps at the meetup. Only confirm after
-        inspecting and receiving your item.
+        <T>
+          Compare the code in both apps at the meetup. Only confirm after
+          inspecting and receiving your item.
+        </T>
       </small>
     </div>
   );

@@ -39,17 +39,17 @@ export function SiteHeader() {
     <>
       {demo && (
         <div className="demobar">
-          Demo · Sample listings only{" "}
+          <T>Demo · Sample listings only</T>{" "}
           <label>
-            Viewing as{" "}
+            <T>Viewing as</T>{" "}
             <select
-              aria-label="Demo member"
+              aria-label={t("Demo member")}
               value={who < 0 ? 1 : who}
               onChange={(e) => switchDemo(Number(e.target.value))}
             >
               {actors.map((a, i) => (
                 <option value={i} key={i}>
-                  {a}
+                  {i ? a : t("Guest")}
                 </option>
               ))}
             </select>
@@ -107,7 +107,11 @@ export function SiteHeader() {
               <Plus size={18} /> <T>Post item</T>
             </Link>
             {user && (
-              <Link className="inboxIcon" aria-label="Alerts" href="/alerts">
+              <Link
+                className="inboxIcon"
+                aria-label={t("Alerts")}
+                href="/alerts"
+              >
                 <Bell size={19} />
                 {dashboard.alerts.some((n) => !n.seen) && <i />}
               </Link>
@@ -118,7 +122,7 @@ export function SiteHeader() {
                 ? (
                     dashboard.profile?.display_name ||
                     user.name ||
-                    "Account"
+                    t("Account")
                   ).split(" ")[0]
                 : t("Log in")}
             </Link>
@@ -127,7 +131,7 @@ export function SiteHeader() {
       </header>
       {problem && (
         <div className="wrap warn" role="alert">
-          {problem}{" "}
+          {t(problem)}{" "}
           <button onClick={refresh}>
             <RefreshCw size={15} />
             <T>Retry</T>

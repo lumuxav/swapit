@@ -135,7 +135,7 @@ export function ItemFeed({ bookmarks = false }: { bookmarks?: boolean }) {
                   <input
                     type="search"
                     placeholder={t("Search items or wants")}
-                    aria-label="Search items and wants"
+                    aria-label={t("Search items and wants")}
                     value={term}
                     maxLength={100}
                     onChange={(e) => {
@@ -147,7 +147,7 @@ export function ItemFeed({ bookmarks = false }: { bookmarks?: boolean }) {
                 <label className="where">
                   <MapPin size={19} />
                   <input
-                    aria-label="Filter by area"
+                    aria-label={t("Filter by area")}
                     placeholder={t("All areas")}
                     value={area}
                     list="places"
@@ -163,7 +163,7 @@ export function ItemFeed({ bookmarks = false }: { bookmarks?: boolean }) {
                     <option key={a}>{a}</option>
                   ))}
                 </datalist>
-                <button className="btn" aria-label="Search listings">
+                <button className="btn" aria-label={t("Search listings")}>
                   <Search size={19} />
                   <span>
                     <T>Search</T>
@@ -198,7 +198,7 @@ export function ItemFeed({ bookmarks = false }: { bookmarks?: boolean }) {
               </svg>
             </div>
           </section>
-          <div className="pills" aria-label="Categories">
+          <div className="pills" aria-label={t("Categories")}>
             {["", ...categories].map((c, i) => {
               const Icon = icons[i];
               return (
@@ -239,7 +239,7 @@ export function ItemFeed({ bookmarks = false }: { bookmarks?: boolean }) {
             )}
             <button
               className="refresh"
-              aria-label="Refresh listings"
+              aria-label={t("Refresh listings")}
               onClick={() => {
                 setKey((n) => n + 1);
                 void refresh();
@@ -250,7 +250,7 @@ export function ItemFeed({ bookmarks = false }: { bookmarks?: boolean }) {
             <label className="sort">
               <ArrowUpDown size={15} />
               <select
-                aria-label="Sort listings"
+                aria-label={t("Sort listings")}
                 value={sort}
                 onChange={(e) => {
                   setSort(e.target.value);
@@ -271,17 +271,23 @@ export function ItemFeed({ bookmarks = false }: { bookmarks?: boolean }) {
           </div>
         </div>
         {bookmarks && (
-          <p className="sub">Available listings saved on this device.</p>
+          <p className="sub">
+            <T>Available listings saved on this device.</T>
+          </p>
         )}
         {busy ? (
-          <div className="grid" role="status" aria-label="Loading listings">
+          <div
+            className="grid"
+            role="status"
+            aria-label={t("Loading listings")}
+          >
             {[1, 2, 3, 4].map((n) => (
               <div className="skeleton" key={n} />
             ))}
           </div>
         ) : err ? (
           <div className="empty" role="alert">
-            <p>{err}</p>
+            <p>{t(err)}</p>
             <button className="btn" onClick={() => setKey((n) => n + 1)}>
               <T>Try again</T>
             </button>
@@ -297,7 +303,9 @@ export function ItemFeed({ bookmarks = false }: { bookmarks?: boolean }) {
             {bookmarks ? (
               <>
                 <Heart />
-                <h3>No saved items available</h3>
+                <h3>
+                  <T>No saved items available</T>
+                </h3>
                 <Link className="btn" href="/">
                   <T>Explore listings</T>
                 </Link>
@@ -328,7 +336,7 @@ export function ItemFeed({ bookmarks = false }: { bookmarks?: boolean }) {
             <button disabled={!page} onClick={() => flip(page - 1)}>
               <T>Previous</T>
             </button>
-            Page {page + 1}
+            <T>Page</T> {page + 1}
             <button
               disabled={items.length <= 12}
               onClick={() => flip(page + 1)}

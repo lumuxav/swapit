@@ -1,5 +1,5 @@
 "use client";
-import { T } from "@/components/Language";
+import { T, useLanguage } from "@/components/Language";
 
 import { useMarket, actors } from "./Market";
 import { SUGGESTED_AREAS } from "@/lib/types";
@@ -26,19 +26,23 @@ export function useTask() {
   return { busy, error, run };
 }
 export function Feedback({ error }: { error: string }) {
+  const { t } = useLanguage();
+
   return error ? (
     <p className="warn" role="alert">
-      {error}
+      {t(error)}
     </p>
   ) : null;
 }
 export function Area({ value }: { value?: string }) {
+  const { t } = useLanguage();
+
   return (
     <label>
       <T>Area</T>
       <input
         name="area"
-        placeholder="e.g. Ntinda"
+        placeholder={t("e.g. Ntinda")}
         list="areas"
         defaultValue={value}
         minLength={2}
@@ -54,10 +58,12 @@ export function Area({ value }: { value?: string }) {
   );
 }
 export function LoginPrompt({ next }: { next: string }) {
+  const { t } = useLanguage();
+
   const { demo, switchDemo } = useMarket();
   return (
     <div className="panel narrow stack">
-      <h2>{demo ? "Choose a demo member" : "Log in to continue"}</h2>
+      <h2>{t(demo ? "Choose a demo member" : "Log in to continue")}</h2>
       {demo ? (
         actors.slice(1).map((a, i) => (
           <button className="btn" key={a} onClick={() => switchDemo(i + 1)}>
@@ -67,7 +73,9 @@ export function LoginPrompt({ next }: { next: string }) {
       ) : (
         <>
           <p>
-            Use your account to post items, make offers and manage your swaps.
+            <T>
+              Use your account to post items, make offers and manage your swaps.
+            </T>
           </p>
           <Link
             className="btn"
@@ -97,11 +105,18 @@ export function Private({
     path = usePathname(),
     search = useSearchParams().toString(),
     next = search ? path + "?" + search : path;
-  if (!ready) return <div className="empty">Checking your account…</div>;
+  if (!ready)
+    return (
+      <div className="empty">
+        <T>Checking your account…</T>
+      </div>
+    );
   if (!user) return <LoginPrompt next={next} />;
   if (problem)
     return (
-      <div className="empty">Your account could not load. Use Retry above.</div>
+      <div className="empty">
+        <T>Your account could not load. Use Retry above.</T>
+      </div>
     );
   if (profile && !dashboard.profile?.accepted_at)
     return (
@@ -109,7 +124,9 @@ export function Private({
         <h2>
           <T>Finish your profile</T>
         </h2>
-        <p>Choose your public name and usual swap area before trading.</p>
+        <p>
+          <T>Choose your public name and usual swap area before trading.</T>
+        </p>
         <Link
           className="btn"
           href={"/account?next=" + encodeURIComponent(next)}

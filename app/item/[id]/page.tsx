@@ -1,5 +1,5 @@
 "use client";
-import { T } from "@/components/Language";
+import { T, useLanguage } from "@/components/Language";
 
 import { Limit } from "@/components/Safety";
 import { useState, useEffect } from "react";
@@ -22,6 +22,8 @@ import { matchScore } from "@/lib/matching";
 import { message } from "@/lib/profile";
 import { type Listing, browseArgs } from "@/lib/types";
 export default function Detail() {
+  const { t } = useLanguage();
+
   const { id } = useParams<{ id: string }>();
   const { ready, request, user, dashboard } = useMarket();
   const [item, setItem] = useState<Listing | null>(null),
@@ -54,13 +56,15 @@ export default function Detail() {
       </Link>
       {problem ? (
         <div className="empty">
-          <p>{problem}</p>
+          <p>{t(problem)}</p>
           <button className="alt" onClick={() => retry((n) => n + 1)}>
             <T>Refresh</T>
           </button>
         </div>
       ) : !item ? (
-        <div className="empty">Loading listing…</div>
+        <div className="empty">
+          <T>Loading listing…</T>
+        </div>
       ) : (
         <div className="details">
           <section className="stack">
@@ -81,13 +85,16 @@ export default function Detail() {
           <section className="stack">
             <div className="meta">
               <span>
-                {item.category} · {item.condition}
+                {t(item.category)} · {item.condition && t(item.condition)}
               </span>
-              <span>{formatPostedDate(item.created_at)}</span>
+              <span>{formatPostedDate(item.created_at, t)}</span>
             </div>
             <h1>{item.title}</h1>
             <h3>
-              {formatUgx(item.est_value_ugx)} <small>estimated value</small>
+              {t(formatUgx(item.est_value_ugx))}{" "}
+              <small>
+                <T>estimated value</T>
+              </small>
             </h3>
             <div className="meta">
               <span>
@@ -95,12 +102,16 @@ export default function Detail() {
                 {item.area}
               </span>
             </div>
-            {item.shared_group && <span className="tag">In your group</span>}
+            {item.shared_group && (
+              <span className="tag">
+                <T>In your group</T>
+              </span>
+            )}
             <MemberLink item={item} />
             <div className="wants">
               <ArrowRightLeft size={22} />
               <span>
-                <T>Wants</T> <strong>{item.wants || "Offers"}</strong>
+                <T>Wants</T> <strong>{item.wants || t("Offers")}</strong>
               </span>
             </div>
             <p className="copy">{item.description}</p>
@@ -125,6 +136,8 @@ export default function Detail() {
   );
 }
 function Offer({ item }: { item: Listing }) {
+  const { t } = useLanguage();
+
   const { request, dashboard } = useMarket(),
     { error, busy, run } = useTask();
   const [reported, setReported] = useState(false);
@@ -140,11 +153,11 @@ function Offer({ item }: { item: Listing }) {
     <>
       {!dashboard.profile?.accepted_at ? (
         <Link href={"/account?next=/item/" + item.id} className="btn">
-          Complete profile to swap
+          <T>Complete profile to swap</T>
         </Link>
       ) : !options.length ? (
         <Link href={"/post?offer=" + item.id} className="btn">
-          Post an item to offer
+          <T>Post an item to offer</T>
         </Link>
       ) : (
         <form
@@ -185,7 +198,9 @@ function Offer({ item }: { item: Listing }) {
             </select>
           </label>
           {current && matchScore(current, item) === 2 && (
-            <span className="tag">Both items match a stated want</span>
+            <span className="tag">
+              <T>Both items match a stated want</T>
+            </span>
           )}
           <FairValue key={selected} mine={current} item={item} />
           <Spot area={item.area} />
@@ -195,7 +210,7 @@ function Offer({ item }: { item: Listing }) {
               name="note"
               maxLength={300}
               rows={2}
-              placeholder="When would you like to meet?"
+              placeholder={t("When would you like to meet?")}
             />
           </label>
           <button disabled={busy} className="btn">
@@ -203,13 +218,15 @@ function Offer({ item }: { item: Listing }) {
             <T>Send proposal</T>
           </button>
           <Link className="quiet" href={"/post?offer=" + item.id}>
-            List a different item to offer
+            <T>List a different item to offer</T>
           </Link>
         </form>
       )}
       <Feedback error={error} />
       {reported ? (
-        <p role="status">Report submitted for review.</p>
+        <p role="status">
+          <T>Report submitted for review.</T>
+        </p>
       ) : (
         <details>
           <summary>
