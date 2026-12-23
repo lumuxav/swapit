@@ -38,7 +38,7 @@ export function Gallery({ item }: { item: Listing }) {
             alt={item.title + " · " + t("Photo {n}", { n: index + 1 })}
           />
         ) : (
-          <Photo item={item} />
+          <Photo item={item} editable />
         )}
         <Favourite id={item.id} />
       </div>

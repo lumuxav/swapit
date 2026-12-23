@@ -4,12 +4,12 @@ import { T, useLanguage } from "@/components/Language";
 import { Limit } from "@/components/Safety";
 import { service, useServices } from "@/lib/optional";
 import { formatUgx } from "@/lib/format";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Area, Feedback, Private, useTask } from "@/components/Forms";
 import { useMarket } from "@/components/Market";
 import { categories, CONDITION_OPTIONS } from "@/lib/types";
 import { Camera } from "lucide-react";
-import { compress } from "@/lib/photo";
+import { compress, photoTypes } from "@/lib/photo";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 export default function Post() {
@@ -18,6 +18,51 @@ export default function Post() {
     <Private profile>
       <Editor key={search.toString()} />
     </Private>
+  );
+}
+function PhotoButton({
+  mode,
+  disabled,
+  onPick,
+}: {
+  mode: "add" | "more" | "replace";
+  disabled: boolean;
+  onPick: (files: File[]) => void;
+}) {
+  const { t } = useLanguage();
+  const picker = useRef<HTMLInputElement>(null);
+  const label = t(
+    mode === "add"
+      ? "Add photos"
+      : mode === "more"
+        ? "Add more photos"
+        : "Replace photo",
+  );
+  return (
+    <>
+      <button
+        type="button"
+        className={mode === "replace" ? "alt" : "btn"}
+        disabled={disabled}
+        onClick={() => picker.current?.click()}
+      >
+        <Camera size={19} aria-hidden /> {label}
+      </button>
+      <input
+        hidden
+        ref={picker}
+        type="file"
+        accept={photoTypes}
+        multiple={mode !== "replace"}
+        disabled={disabled}
+        aria-label={mode === "more" ? label : t("Listing photo")}
+        onChange={(e) => {
+          const files = Array.from(e.currentTarget.files || []);
+          e.currentTarget.value = "";
+          if (files.length) onPick(files);
+        }}
+      />
+    </>
   );
 }
 function Editor() {
@@ -31,8 +76,16 @@ function Editor() {
   const item = dashboard.items.find((i) => i.id === id && i.status === "open");
   const [photo, setPhoto] = useState<string | null>(item?.photo || null);
   const services = useServices();
+  const {
+    busy: preparing,
+    error: photoError,
+    run: prepare,
+    clearError,
+  } = useTask();
+  const photoPanel = useRef<HTMLDivElement>(null);
   const [extra, setExtra] = useState<string[]>([]),
     [loading, setLoading] = useState(!!id),
+    [loadError, setLoadError] = useState(false),
     [estimate, setEstimate] = useState("");
   useEffect(() => {
     if (!id) return;
@@ -40,22 +93,31 @@ function Editor() {
     void request<string[]>("sw_gallery", { p_item: id })
       .then((p) => {
         if (active) {
+          setLoadError(false);
           setExtra(p);
           setLoading(false);
         }
       })
       .catch(() => {
-        if (active)
-          void run(async () => {
-            throw Error(
-              "Reload the page to retrieve your existing photos before editing.",
-            );
-          });
+        if (active) setLoadError(true);
       });
     return () => {
       active = false;
     };
   }, [id, request]);
+  const locked = busy || preparing || loading;
+  function pick(files: File[], replace = false) {
+    if (locked) return;
+    void prepare(async () => {
+      if (files.length + extra.length + (photo && !replace ? 1 : 0) > 4)
+        throw Error("Choose up to four photos in total.");
+      // Finish the batch before changing any of the current previews.
+      const ready: string[] = [];
+      for (const file of files) ready.push(await compress(file));
+      if (!photo || replace) setPhoto(ready.shift()!);
+      setExtra([...extra, ...ready]);
+    });
+  }
   if (id && !item)
     return (
       <div className="empty">
@@ -67,6 +129,11 @@ function Editor() {
       className="panel formPage stack"
       onSubmit={(e) => {
         e.preventDefault();
+        if (locked) return;
+        if (photoError) {
+          photoPanel.current?.focus();
+          return;
+        }
         const data = new FormData(e.currentTarget);
         void run(async () => {
           const value = String(data.get("value")).replace(/[,\s]/g, "");
@@ -78,7 +145,6 @@ function Editor() {
             throw Error(
               "Enter a positive whole number up to UGX 2,000,000,000.",
             );
-          if (loading) throw Error("Wait for your existing photos to load.");
           const photos = await Promise.all(
             extra.map(async (photo) =>
               services.photos && photo.startsWith("data:")
@@ -116,48 +182,26 @@ function Editor() {
             : "Describe what you have and what you’d like in return.",
         )}
       </p>
-      <Limit />
-      <label className="upload">
-        {photo ? (
-          <img src={photo} alt={t("Listing preview")} />
-        ) : (
-          <Camera size={30} />
-        )}
-        <span>
-          {t(photo ? "Replace photo" : "Add a photo")} <T>· JPG, PNG or WebP</T>
-        </span>
-        <input
-          aria-label={t("Listing photo")}
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          disabled={busy}
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            e.target.value = "";
-            if (file) void run(async () => setPhoto(await compress(file)));
-          }}
-        />
-      </label>
-      {photo && (
-        <button
-          className="quiet"
-          type="button"
-          onClick={() => {
-            setPhoto(null);
-            setExtra([]);
-          }}
-        >
-          <T>Remove photo</T>
-        </button>
-      )}
-      {photo && (
-        <>
+      <div
+        className="upload"
+        ref={photoPanel}
+        tabIndex={-1}
+        role="group"
+        aria-label={t("Listing photos")}
+        aria-busy={preparing}
+      >
+        {photo && <img src={photo} alt={t("Listing preview")} />}
+        {extra.length > 0 && (
           <div className="thumbs">
             {extra.map((src, i) => (
               <button
                 type="button"
                 key={i}
-                onClick={() => setExtra(extra.filter((_, n) => n !== i))}
+                disabled={locked}
+                onClick={() => {
+                  setExtra(extra.filter((_, n) => n !== i));
+                  clearError();
+                }}
                 aria-label={t("Remove photo {n}", { n: i + 2 })}
               >
                 <img src={src} alt="" />
@@ -167,30 +211,60 @@ function Editor() {
               </button>
             ))}
           </div>
-          {extra.length < 3 && (
-            <label>
-              <T>Add more photos (up to four total)</T>
-              <input
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                multiple
-                disabled={loading || busy}
-                onChange={(e) => {
-                  const files = Array.from(e.target.files || []);
-                  e.target.value = "";
-                  void run(async () => {
-                    if (files.length + extra.length > 3)
-                      throw Error("Choose up to four photos in total.");
-                    const next = [...extra];
-                    for (const f of files) next.push(await compress(f));
-                    setExtra(next);
-                  });
-                }}
-              />
-            </label>
+        )}
+        <div className="actions">
+          {(!photo || extra.length < 3) && (
+            <PhotoButton
+              mode={photo ? "more" : "add"}
+              disabled={locked}
+              onPick={pick}
+            />
           )}
-        </>
-      )}
+          {photo && (
+            <PhotoButton
+              mode="replace"
+              disabled={locked}
+              onPick={(files) => pick(files, true)}
+            />
+          )}
+        </div>
+        {loadError ? (
+          <Feedback error="Reload the page to retrieve your existing photos before editing." />
+        ) : (
+          <small role="status">
+            {preparing
+              ? t("Preparing photos…")
+              : loading
+                ? t("Loading photos…")
+                : photo
+                  ? t("{count} of 4 photos", { count: 1 + extra.length })
+                  : t("Up to 4 photos · JPG, PNG, WebP or AVIF · 12 MB each")}
+          </small>
+        )}
+        {photo && (
+          <button
+            className="quiet"
+            type="button"
+            disabled={locked}
+            onClick={() => {
+              setPhoto(null);
+              setExtra([]);
+              clearError();
+            }}
+          >
+            {t(extra.length ? "Remove all photos" : "Remove photo")}
+          </button>
+        )}
+        {photoError && (
+          <>
+            <Feedback error={photoError} />
+            <button type="button" className="quiet" onClick={clearError}>
+              {t(photo ? "Keep current photos" : "Continue without a photo")}
+            </button>
+          </>
+        )}
+      </div>
+      <Limit />
       <label>
         <T>What do you have?</T>
         <input
@@ -273,7 +347,7 @@ function Editor() {
           <button
             className="alt"
             type="button"
-            disabled={busy}
+            disabled={busy || preparing}
             onClick={(e) => {
               const form = new FormData(e.currentTarget.form!);
               void run(async () => {
@@ -303,7 +377,7 @@ function Editor() {
         </T>
       </p>
       <Feedback error={error} />
-      <button className="btn" disabled={busy || loading}>
+      <button className="btn" disabled={locked}>
         {t(busy ? "Please wait…" : id ? "Save changes" : "Publish listing")}
       </button>
       <Link className="quiet" href={id ? "/swaps" : "/"}>

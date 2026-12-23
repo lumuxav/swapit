@@ -10,7 +10,7 @@ import { Feedback, Private, useTask } from "@/components/Forms";
 import { CodeEntry } from "@/components/Handover";
 import { formatUgx } from "@/lib/format";
 import { ChainCard } from "@/components/Chain";
-import { Photo } from "@/components/ItemCard";
+import { AddPhotosLink, Photo } from "@/components/ItemCard";
 import type { Swap } from "@/lib/types";
 export default function Trades() {
   return (
@@ -93,6 +93,7 @@ function Dashboard() {
               </div>
               <div>
                 <strong>{i.title}</strong>
+                {i.status === "open" && !i.photo && <AddPhotosLink id={i.id} />}
                 {i.status === "open" ? (
                   <div className="links">
                     <Link href={"/item/" + i.id}>

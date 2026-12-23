@@ -200,15 +200,62 @@ try {
   await page.getByLabel("What do you want in return?").fill("A desk");
   await page.locator("select[name=category]").selectOption("Electronics");
   await page.locator("input[name=value]").fill("20,000");
-  await page.getByLabel("Listing photo").setInputFiles("public/examples.webp");
-  await button("Remove photo").waitFor();
-  await page
-    .getByLabel(/Add more photos/)
-    .setInputFiles("public/examples.webp");
-  await button("Remove photo 2").waitFor();
+  const choose = async (name, files) => {
+    const [picker] = await Promise.all([
+      page.waitForEvent("filechooser"),
+      button(name).click(),
+    ]);
+    await picker.setFiles(files);
+  };
+  const sample = "public/examples.webp";
+  await choose("Add photos", {
+    name: "broken.jpg",
+    mimeType: "image/jpeg",
+    buffer: Buffer.from("invalid"),
+  });
+  await page.locator(".upload [role=alert]").waitFor();
   await button("Publish listing").click();
+  assert.equal(await page.locator(".upload:focus").count(), 1);
+  await button("Continue without a photo").click();
+  await button("Publish listing").click();
+  await link("Add photos").waitFor();
+  const edit = await link("Add photos").getAttribute("href");
+  const radio = page.locator(".card").filter({ hasText: "Test radio" });
+  await change("Joel");
+  await link("Explore").click();
+  await radio.waitFor();
+  assert.equal(await radio.locator(".addPhotos").count(), 0);
+  await radio.getByText("Test radio").click();
+  await see("Report listing");
+  assert.equal(await link("Add photos").count(), 0);
+  await change("Amina");
+  const own = page.locator(".listing").filter({ hasText: "Test radio" });
+  await own.locator(".addPhotos").waitFor();
+  assert.equal(await own.locator(".addPhotos").getAttribute("href"), edit);
+  await link("Explore").click();
+  await radio.getByRole("link", { name: "Add photos" }).click();
+  await page.waitForURL("**" + edit);
+  await choose("Add photos", [sample, sample]);
+  await see("2 of 4 photos");
+  await choose("Add more photos", [sample, sample, sample]);
+  await see("Choose up to four photos in total.");
+  await button("Keep current photos").click();
+  await choose("Add more photos", [sample, sample]);
+  await see("4 of 4 photos");
+  await button("Remove photo 4").click();
+  await button("Remove photo 3").click();
+  await choose("Replace photo", sample);
+  await button("Save changes").click();
   await button("Photo 2").click();
   await see("Test radio");
+  await page.reload();
+  await page.locator(".visual.large img.photo").waitFor();
+  assert.ok(
+    await page
+      .locator(".visual.large img.photo")
+      .evaluate((img) => img.naturalWidth > 0),
+  );
+  assert.equal(await link("Add photos").count(), 0);
   await link("Edit listing").click();
   await page.getByLabel("What do you have?").fill("Radio with batteries");
   assert.equal(await page.locator("input[name=value]").inputValue(), "20000");

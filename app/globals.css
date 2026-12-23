@@ -83,7 +83,6 @@ input:focus-visible,
 select:focus-visible,
 textarea:focus-visible,
 summary:focus-visible,
-.upload:focus-within,
 .search:focus-within {
   outline: 3px solid #ec992c;
   outline-offset: 3px;
@@ -511,10 +510,37 @@ em {
 }
 .card > a {
   display: block;
-  height: 100%;
+}
+/* Keep the entire card clickable without nesting the photo action inside its link. */
+.card > a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
 }
 .card > a:focus-visible {
+  outline: none;
+}
+.card > a:focus-visible::after {
+  outline: 3px solid #ec992c;
   outline-offset: -4px;
+}
+.card .addPhotos,
+.card .fav {
+  z-index: 1;
+}
+.addPhotos {
+  position: relative;
+  max-width: 100%;
+}
+.listing .addPhotos {
+  margin-top: 6px;
+  width: fit-content;
+  font-size: 13px;
+  padding: 6px 12px;
+}
+.listing .links {
+  flex-wrap: wrap;
 }
 .visual {
   position: relative;
@@ -726,7 +752,7 @@ summary {
 .copy {
   white-space: pre-wrap;
 }
-.stack label:not(.check, .upload) {
+.stack label:not(.check) {
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -764,24 +790,34 @@ summary {
   gap: 15px;
 }
 .upload {
-  position: relative;
-  cursor: pointer;
   border: 1px dashed #80ad9b;
   border-radius: 14px;
   padding: 20px;
-  display: grid;
-  justify-items: center;
-  gap: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
   background: #f1faf6;
   color: var(--green);
   font-size: 14px;
 }
-.upload input {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  cursor: pointer;
-  height: 100%;
+.upload .actions {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.upload small {
+  text-wrap: balance;
+}
+.upload .thumbs {
+  justify-content: center;
+}
+.upload .warn {
+  margin: 0;
+}
+.upload .btn,
+.upload .alt {
+  white-space: normal;
 }
 .upload img {
   max-height: 210px;

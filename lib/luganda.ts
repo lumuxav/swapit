@@ -106,7 +106,17 @@ export const words: Record<string, string> = {
   "Estimated value (UGX)": "Omuwendo ogubalirirwamu (UGX)",
   Description: "Ennyonnyola",
   "Publish listing": "Teeka ku katale",
-  "Add a photo": "Teekako ekifaananyi",
+  "Add photos": "Teekako ebifaananyi",
+  "Add more photos": "Yongerako ebifaananyi",
+  "Listing photos": "Ebifaananyi by’ekintu",
+  "Up to 4 photos · JPG, PNG, WebP or AVIF · 12 MB each":
+    "Ebifaananyi ebitasussa 4 · JPG, PNG, WebP oba AVIF · Buli kimu kireme kusukka MB 12",
+  "Preparing photos…": "Ebifaananyi bitegekebwa…",
+  "Loading photos…": "Ebifaananyi bireetebwa…",
+  "{count} of 4 photos": "Ebifaananyi {count} ku 4",
+  "Remove all photos": "Ggyako ebifaananyi byonna",
+  "Continue without a photo": "Weeyongereyo nga tolina kifaananyi",
+  "Keep current photos": "Sigaza ebifaananyi ebiriwo",
   "Replace photo": "Kyusa ekifaananyi",
   "Remove photo": "Ggyako ekifaananyi",
   "Edit listing": "Kyusa ebikwata ku kintu",
@@ -246,12 +256,9 @@ export const words: Record<string, string> = {
   "Saving changes cancels pending offers for this listing.":
     "Bw’otereka enkyukakyuka, okusaba kwonna ku kintu kino okutannaddibwamu kusazibwamu.",
   "Listing preview": "Engeri ekintu gye kinaalabikamu",
-  "· JPG, PNG or WebP": "· JPG, PNG oba WebP",
   "Listing photo": "Ekifaananyi ky’ekintu",
   "Remove photo {n}": "Ggyako ekifaananyi {n}",
   Remove: "Ggyako",
-  "Add more photos (up to four total)":
-    "Yongerako ebifaananyi (obutasukka bina byonna awamu)",
   "e.g. iPhone 12, 128 GB": "Okugeza iPhone 12, 128 GB",
   "e.g. A laptop or a camera": "Okugeza laptop oba kkamera",
   "Share useful details and mention any faults.":
@@ -587,8 +594,10 @@ export const words: Record<string, string> = {
   "Could not reach the marketplace. Please try again.":
     "Tetusobodde kutuuka ku katale. Ddamu ogezeeko.",
   "Please log in again.": "Ddamu oyingire.",
-  "Choose a JPG, PNG or WebP up to 12 MB.":
-    "Londa ekifaananyi kya JPG, PNG oba WebP ekitasukka MB 12.",
+  "Choose a JPG, PNG, WebP or AVIF up to 12 MB.":
+    "Londa ekifaananyi kya JPG, PNG, WebP oba AVIF ekitasukka MB 12.",
+  "Could not read this photo. Try a different JPG or PNG.":
+    "Ekifaananyi kino tekisomeka. Gezaako ekirala ekya JPG oba PNG.",
   "Try a smaller photo.": "Gezaako ekifaananyi ekitono.",
   "Demo disabled.": "Ekyokulabirako tekikola.",
   "This service isn't set up yet.": "Obuweereza buno tebunnateekebwateekebwa.",

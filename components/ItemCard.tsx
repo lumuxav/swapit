@@ -2,7 +2,7 @@
 import { T, useLanguage } from "@/components/Language";
 
 import Link from "next/link";
-import { Heart, MapPin, PackageOpen } from "lucide-react";
+import { Camera, Heart, MapPin, PackageOpen } from "lucide-react";
 import { formatUgx, formatPostedDate } from "@/lib/format";
 import type { Listing } from "@/lib/types";
 import { useMarket } from "./Market";
@@ -18,10 +18,23 @@ export function Sample({ index }: { index: number }) {
     />
   );
 }
-export function Photo({ item }: { item: Listing }) {
+export function AddPhotosLink({ id }: { id: string }) {
+  return (
+    <Link className="btn addPhotos" href={"/post?edit=" + id}>
+      <Camera size={18} aria-hidden /> <T>Add photos</T>
+    </Link>
+  );
+}
+export function Photo({
+  item,
+  editable = false,
+}: {
+  item: Listing;
+  editable?: boolean;
+}) {
   const { t } = useLanguage();
 
-  const { demo } = useMarket();
+  const { demo, dashboard } = useMarket();
   const index = Number(item.id.slice(-3)) - 101;
   if (item.photo?.startsWith("data:image/jpeg;base64,"))
     return <img className="photo" src={item.photo} alt={item.title} />;
@@ -32,10 +45,20 @@ export function Photo({ item }: { item: Listing }) {
     index <= 8
   )
     return <Sample index={index} />;
+  if (
+    editable &&
+    item.status === "open" &&
+    dashboard.items.some((own) => own.id === item.id && own.status === "open")
+  )
+    return (
+      <div className="no-photo">
+        <AddPhotosLink id={item.id} />
+      </div>
+    );
   return (
     <div className="no-photo">
       <PackageOpen size={38} />
-      {t(item.category)}
+      {editable && t(item.category)}
     </div>
   );
 }
@@ -60,13 +83,13 @@ export function ItemCard({ item }: { item: Listing }) {
 
   return (
     <article className="card">
+      <div className="visual">
+        <Photo item={item} editable />
+        {item.condition && (
+          <span className="condition">{t(item.condition)}</span>
+        )}
+      </div>
       <Link href={"/item/" + item.id}>
-        <div className="visual">
-          <Photo item={item} />
-          {item.condition && (
-            <span className="condition">{t(item.condition)}</span>
-          )}
-        </div>
         <div className="cardbody">
           {item.shared_group && (
             <span className="tag">
