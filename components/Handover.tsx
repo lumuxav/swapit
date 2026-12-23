@@ -1,0 +1,107 @@
+"use client";
+import { formatUgx } from "@/lib/format";
+import { MAX_GAP } from "@/lib/config";
+import { meetups } from "@/lib/meetups";
+import type { Listing } from "@/lib/types";
+import { useId } from "react";
+export function Spot({ area }: { area: string | null }) {
+  const id = useId();
+  return (
+    <label>
+      Suggested public meeting spot
+      <input
+        required
+        minLength={3}
+        maxLength={100}
+        name="place"
+        list={id}
+        placeholder={meetups(area)[0]}
+      />
+      <datalist id={id}>
+        {meetups(area).map((place) => (
+          <option value={place} key={place} />
+        ))}
+      </datalist>
+      <small>
+        Pick a busy entrance in daylight. Agree on the exact place before
+        travelling.
+      </small>
+    </label>
+  );
+}
+export function FairValue({ mine, item }: { mine?: Listing; item: Listing }) {
+  const a = mine?.est_value_ugx || 0,
+    b = item.est_value_ugx || 0,
+    diff = Math.abs(a - b);
+  const large = a && b && diff > MAX_GAP * Math.min(a, b);
+  return (
+    <div className="stack">
+      {!!large && (
+        <div className="safety">
+          These estimates differ by more than 30%. The gap is {formatUgx(diff)}.
+          Compare condition before agreeing.
+        </div>
+      )}
+      <details open={!!large}>
+        <summary>Optional UGX top-up</summary>
+        <div className="stack">
+          <label>
+            Amount (UGX)
+            <input
+              name="amount"
+              type="number"
+              min="0"
+              max="2000000000"
+              defaultValue="0"
+              step="1"
+            />
+          </label>
+          <label>
+            Who adds money?
+            <select name="payer" defaultValue={a > b ? "partner" : "me"}>
+              <option value="me">I do</option>
+              <option value="partner">The other member</option>
+            </select>
+          </label>
+          <small>
+            SwapIt only records the agreed amount. Never send a deposit. Settle
+            in person after inspection.
+          </small>
+        </div>
+      </details>
+    </div>
+  );
+}
+export function CodeEntry({
+  code,
+  value,
+  change,
+}: {
+  code: string;
+  value: string;
+  change: (code: string) => void;
+}) {
+  return (
+    <div className="codeEntry stack">
+      <div>
+        Shared swap code <strong data-testid="swap-code">{code}</strong>
+      </div>
+      <label>
+        Enter the six-digit swap code
+        <input
+          value={value}
+          inputMode="numeric"
+          autoComplete="off"
+          placeholder="000000"
+          onChange={(e) =>
+            change(e.target.value.replace(/\D/g, "").slice(0, 6))
+          }
+        />
+      </label>
+      <small>
+        Compare the code in both apps at the meetup. Only confirm after
+        inspecting and receiving your item.
+      </small>
+    </div>
+  );
+}

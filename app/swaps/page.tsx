@@ -4,6 +4,8 @@ import Link from "next/link";
 import { ArrowRightLeft, MapPin, RefreshCw, Send, Star } from "lucide-react";
 import { useMarket } from "@/components/Market";
 import { Feedback, Private, useTask } from "@/components/Forms";
+import { CodeEntry } from "@/components/Handover";
+import { formatUgx } from "@/lib/format";
 import { Photo } from "@/components/ItemCard";
 import type { Swap } from "@/lib/types";
 export default function Trades() {
@@ -115,6 +117,7 @@ function Dashboard() {
 function Trade({ swap: s }: { swap: Swap }) {
   const { request, refresh } = useMarket(),
     { error, busy, run } = useTask();
+  const [code, setCode] = useState("");
   const [rating, setRating] = useState(0);
   const [text, setText] = useState("");
   function act(action: string) {
@@ -136,7 +139,11 @@ function Trade({ swap: s }: { swap: Swap }) {
     )
       return;
     void run(async () => {
-      await request("sw_act", { p_swap: s.id, p_action: action });
+      await request("sw_decide", {
+        p_code: code,
+        p_swap: s.id,
+        p_action: action,
+      });
       await refresh();
     });
   }
@@ -164,6 +171,22 @@ function Trade({ swap: s }: { swap: Swap }) {
           {s.place}
         </span>
       </div>
+      {s.amount > 0 && (
+        <strong>
+          {s.iPay ? "You add" : s.name + " adds"} {formatUgx(s.amount)} at
+          handover
+        </strong>
+      )}
+      {s.contact && (
+        <a
+          className="alt"
+          href={"https://wa.me/" + s.contact.slice(1)}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          WhatsApp · {s.contact}
+        </a>
+      )}
       {s.note && <p className="copy">{s.note}</p>}
       {s.status === "pending" &&
         (s.outgoing ? (
@@ -236,6 +259,9 @@ function Trade({ swap: s }: { swap: Swap }) {
               <Send size={18} />
             </button>
           </form>
+          {!s.confirmed && (
+            <CodeEntry code={s.code} value={code} change={setCode} />
+          )}
           {s.confirmed ? (
             <p>Waiting for {s.name} to confirm the exchange.</p>
           ) : (
@@ -246,7 +272,7 @@ function Trade({ swap: s }: { swap: Swap }) {
               </p>
               <div className="actions">
                 <button
-                  disabled={busy}
+                  disabled={busy || code.length !== 6}
                   className="btn"
                   onClick={() => act("confirm")}
                 >

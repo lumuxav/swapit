@@ -56,6 +56,7 @@ export type Listing = {
   rating?: number | null;
 };
 export type Profile = {
+  share_phone: boolean;
   public_id: string;
   verification_level: number;
   completed_swaps: number;
@@ -66,6 +67,10 @@ export type Profile = {
   accepted_at: string | null;
 };
 export type Swap = {
+  code: string;
+  amount: number;
+  iPay: boolean;
+  contact: string | null;
   member_id?: string;
   id: string;
   outgoing: boolean;

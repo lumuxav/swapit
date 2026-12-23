@@ -2,19 +2,22 @@
 import { PGlite } from "./index.js";
 import { seed, run } from "./fixtures-core.mjs";
 async function connect() {
-  const db = new PGlite("idb://swapit-preview-v3");
+  const db = new PGlite("idb://swapit-preview-v4");
   const { rows } = await db.query(
     "select to_regclass('public.swaps') as initialized",
   );
   if (!rows[0].initialized) {
     const scripts = await Promise.all(
-      ["001_phase1_neon", "002_marketplace", "003_profiles"].map(
-        async (name) => {
-          const r = await fetch(new URL(name + ".sql", import.meta.url));
-          if (!r.ok) throw Error("Demo unavailable.");
-          return r.text();
-        },
-      ),
+      [
+        "001_phase1_neon",
+        "002_marketplace",
+        "003_profiles",
+        "004_handovers",
+      ].map(async (name) => {
+        const r = await fetch(new URL(name + ".sql", import.meta.url));
+        if (!r.ok) throw Error("Demo unavailable.");
+        return r.text();
+      }),
     );
     await seed(db, scripts);
   }

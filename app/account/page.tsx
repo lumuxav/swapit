@@ -39,6 +39,10 @@ function Profile() {
             p_phone: phone,
             p_agreed: data.has("agree"),
           });
+          if (!demo)
+            await request("sw_share", {
+              p_enabled: !!phone && data.has("share"),
+            });
           await refresh();
           setSaved(true);
           const next = new URLSearchParams(location.search).get("next");
@@ -77,6 +81,17 @@ function Profile() {
             defaultValue={profile?.phone || ""}
             placeholder="07XX XXX XXX"
           />
+        </label>
+      )}
+      {!demo && (
+        <label className="check">
+          <input
+            type="checkbox"
+            name="share"
+            defaultChecked={!!profile?.share_phone}
+          />
+          Allow my accepted and completed swap partners to see this number and
+          contact me on WhatsApp. I can turn this off here.
         </label>
       )}
       <label className="check">

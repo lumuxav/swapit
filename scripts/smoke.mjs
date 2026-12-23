@@ -65,10 +65,16 @@ try {
   await page.getByPlaceholder("Write a message").fill("Meet at noon?");
   await button("Send message").click();
   await see("Meet at noon?");
+  await page
+    .getByLabel("Enter the six-digit swap code")
+    .fill(await page.getByTestId("swap-code").innerText());
   await button("Confirm handover").click();
   await see("Waiting for Amina Demo to confirm the exchange.");
   await change("Amina");
   await see("Meet at noon?");
+  await page
+    .getByLabel("Enter the six-digit swap code")
+    .fill(await page.getByTestId("swap-code").innerText());
   await button("Confirm handover").click();
   await see("No active proposals");
   await button("History").click();

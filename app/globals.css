@@ -1363,3 +1363,21 @@ footer a {
     gap: 7px;
   }
 }
+.codeEntry {
+  background: #f0f7f5;
+  padding: 18px;
+  border-radius: 14px;
+}
+.codeEntry strong {
+  display: block;
+  letter-spacing: 0.16em;
+  color: var(--green);
+  font-size: 1.7rem;
+}
+.codeEntry input {
+  letter-spacing: 0.14em;
+}
+.stack small {
+  font-weight: 500;
+  line-height: 1.5;
+}

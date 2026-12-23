@@ -9,6 +9,7 @@ import {
   ShieldCheck,
   Flag,
 } from "lucide-react";
+import { Spot, FairValue } from "@/components/Handover";
 import { MemberLink } from "@/components/Trust";
 import { useMarket } from "@/components/Market";
 import { Feedback, LoginPrompt, useTask } from "@/components/Forms";
@@ -146,7 +147,9 @@ function Offer({ item }: { item: Listing }) {
             e.preventDefault();
             const data = new FormData(e.currentTarget);
             void run(async () => {
-              await request("sw_offer", {
+              await request("sw_propose", {
+                p_amount: Number(data.get("amount") || 0),
+                p_payer: data.get("payer"),
                 p_offer: selected,
                 p_want: item.id,
                 p_place: data.get("place"),
@@ -175,16 +178,8 @@ function Offer({ item }: { item: Listing }) {
           {current && matchScore(current, item) === 2 && (
             <span className="tag">Both items match a stated want</span>
           )}
-          <label>
-            Suggested public meeting spot
-            <input
-              required
-              minLength={3}
-              maxLength={100}
-              name="place"
-              placeholder="e.g. Acacia Mall main entrance"
-            />
-          </label>
+          <FairValue key={selected} mine={current} item={item} />
+          <Spot area={item.area} />
           <label>
             Message (optional)
             <textarea

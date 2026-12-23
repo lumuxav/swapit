@@ -25,8 +25,15 @@ const offer = (who, a, b) =>
     p_place: "Acacia Mall entrance",
     p_note: "",
   });
-const act = (who, swap, action) =>
-  call(who, "act", { p_swap: swap, p_action: action });
+const act = async (who, swap, action) =>
+  call(who, "decide", {
+    p_swap: swap,
+    p_action: action,
+    p_code:
+      action === "confirm"
+        ? (await call(who, "dashboard")).swaps.find((s) => s.id === swap)?.code
+        : null,
+  });
 test("anonymous search and pagination do not expose private data", async () => {
   const found = await browse({ p_term: "iphone" });
   assert.equal(found.length, 2);
@@ -74,6 +81,17 @@ test("two-party reservation, competing offers, private chat and completion", asy
   assert.equal(
     (await call(3, "dashboard")).swaps.some((s) => s.id === swap),
     false,
+  );
+  const code = (await call(1, "dashboard")).swaps.find(
+    (s) => s.id === swap,
+  ).code;
+  assert.match(code, /^\d{6}$/);
+  await assert.rejects(
+    call(1, "act", { p_swap: swap, p_action: "confirm" }),
+    /permission denied/,
+  );
+  await assert.rejects(
+    call(2, "decide", { p_swap: swap, p_action: "confirm", p_code: "wrong" }),
   );
   await act(1, swap, "confirm");
   await act(1, swap, "confirm");
@@ -161,4 +179,26 @@ test("public profile never reveals phone or auth ID, only participants can revie
     m.items.every((i) => i.member_id === p_id),
     true,
   );
+});
+test("top-up payer and contact are restricted to consenting accepted partners", async () => {
+  const p_swap = await call(1, "propose", {
+    p_offer: id(108),
+    p_want: id(103),
+    p_place: "Busy market",
+    p_note: "",
+    p_amount: 10000,
+    p_payer: "me",
+  });
+  const row = async (who) =>
+    (await call(who, "dashboard")).swaps.find((s) => s.id === p_swap);
+  await call(1, "share", { p_enabled: true });
+  assert.equal((await row(3)).contact, null);
+  await act(3, p_swap, "accept");
+  assert.equal((await row(3)).contact, "+256700000000");
+  assert.equal((await row(1)).amount, 10000);
+  assert.equal((await row(3)).iPay, false);
+  assert.equal(await run(db, 2, "get_counterpart_contact", { p_swap }), null);
+  await call(1, "share", { p_enabled: false });
+  assert.equal((await row(3)).contact, null);
+  await act(3, p_swap, "cancel");
 });
