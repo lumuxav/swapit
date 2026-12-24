@@ -161,6 +161,10 @@ summary {
 .top nav {
   gap: 32px;
   align-self: stretch;
+  scrollbar-width: none;
+}
+.top nav::-webkit-scrollbar {
+  display: none;
 }
 .top nav a,
 .identity {
@@ -181,7 +185,7 @@ summary {
   border-radius: 99px;
   background: var(--green);
   position: absolute;
-  bottom: -1px;
+  bottom: 0;
   left: 0;
   right: 0;
 }
@@ -1719,7 +1723,7 @@ footer a {
     overflow-wrap: anywhere;
   }
   .top nav {
-    overflow-x: auto;
+    overflow: auto hidden;
     justify-content: space-around;
   }
   .top nav a {
@@ -1728,11 +1732,25 @@ footer a {
 }
 html[lang="lg"] .top nav {
   gap: 12px;
-  overflow-x: auto;
+  overflow: auto hidden;
   justify-content: flex-start;
 }
 html[lang="lg"] .top nav a {
   flex-shrink: 0;
+}
+@media (min-width: 1021px) and (max-width: 1140px) {
+  html[lang="lg"] .top nav svg {
+    display: none;
+  }
+}
+@media (max-width: 375px) {
+  html[lang="lg"] .top nav {
+    gap: 5px;
+    justify-content: space-between;
+  }
+  html[lang="lg"] .top nav a {
+    font-size: clamp(11px, 3.35vw, 12px);
+  }
 }
 html[lang="lg"] .btn,
 html[lang="lg"] .alt {
