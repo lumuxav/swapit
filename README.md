@@ -1,4 +1,4 @@
-<img src="public/swapit-192.png" width="64" height="64" alt="SwapIt">
+<img src="public/swapit-logo.svg" width="221" height="60" alt="SwapIt">
 
 # SwapIt Uganda
 

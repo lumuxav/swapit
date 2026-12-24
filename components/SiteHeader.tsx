@@ -75,10 +75,7 @@ export function SiteHeader() {
         )}
         <div className="wrap top">
           <Link className="brand" href="/">
-            <span>
-              <ArrowRightLeft strokeWidth={2.8} />
-            </span>
-            SwapIt
+            <img src="/swapit-logo.svg" alt="SwapIt" width="884" height="240" />
           </Link>
           <nav>
             {(

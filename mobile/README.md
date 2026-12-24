@@ -45,4 +45,4 @@ The [bundle script](package.json) exports JavaScript for both platforms to `dist
 
 ## Distribution
 
-The Android package and iOS bundle identifier in [app.json](app.json) are provisionally `app.swapit.uganda`. Before publishing, confirm identifier ownership, app artwork, permissions and privacy disclosures. Test release builds on real devices, sign them in the appropriate developer accounts and complete each store’s review process. The repository contains source for the companion. No store download is advertised.
+The Android package and iOS bundle identifier in [app.json](app.json) are provisionally `app.swapit.uganda`. The app uses the shared SwapIt wordmark, an opaque launcher icon and a separate Android adaptive foreground. Regenerate these from the repository root with `node scripts/brand.mjs`. Before publishing, confirm identifier ownership, icon rendering on devices, permissions and privacy disclosures. Test release builds on real devices, sign them in the appropriate developer accounts and complete each store’s review process. The repository contains source for the companion. No store download is advertised.

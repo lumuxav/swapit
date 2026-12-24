@@ -26,6 +26,7 @@ try {
   await page.goto("http://127.0.0.1:3100/");
   await page.getByText(/Sample listings only/).waitFor({ timeout: 3000 });
   await page.locator(".card").first().waitFor({ timeout: 30000 });
+  await page.locator('.brand img[alt="SwapIt"]').evaluate((img) => img.decode());
   assert.equal(await page.locator(".card").count(), 9);
   for (const width of [320, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 950 });

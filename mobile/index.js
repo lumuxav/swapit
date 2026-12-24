@@ -68,7 +68,11 @@ function Photo({ item, large = false }) {
     />
   ) : (
     <View style={[s.blank, size]}>
-      <Text style={s.brand}>⇄</Text>
+      <Image
+        source={require("./assets/icon.png")}
+        style={s.emptyMark}
+        accessibilityLabel={item.category}
+      />
     </View>
   );
 }
@@ -164,7 +168,12 @@ function Market() {
       <StatusBar barStyle="dark-content" />
       <View style={s.head}>
         <View style={s.row}>
-          <Text style={[s.brand, s.grow]}>⇄ SwapIt</Text>
+          <Image
+            source={require("./assets/logo.png")}
+            accessibilityLabel="SwapIt"
+            style={s.logo}
+            resizeMode="contain"
+          />
           <Button
             text={lg ? "English" : "Luganda"}
             onPress={() => language(!lg)}
@@ -246,7 +255,7 @@ function Market() {
         }
         ListFooterComponent={
           loading ? (
-            <ActivityIndicator color="#0c6068" />
+            <ActivityIndicator color="#0E5A66" />
           ) : error ? (
             <Button
               text={t("Could not load. Retry", "Ddamu ogezeeko")}
@@ -337,16 +346,18 @@ function App() {
 registerRootComponent(App);
 const s = StyleSheet.create({
   page: { flex: 1, backgroundColor: "#f6faf9" },
-  head: { padding: 14, gap: 13, backgroundColor: "white" },
+  head: { padding: 12, gap: 10, backgroundColor: "white" },
+  logo: { flex: 1, height: 36, maxWidth: 133, marginRight: "auto" },
+  emptyMark: { width: 44, height: 44, borderRadius: 10 },
   row: { flexDirection: "row", gap: 8, alignItems: "center" },
   grow: { flex: 1, gap: 4 },
   brand: {
     fontSize: 24,
     fontWeight: "800",
-    color: "#103f3c",
+    color: "#093947",
     letterSpacing: -0.8,
   },
-  title: { fontSize: 18, fontWeight: "700", color: "#123539" },
+  title: { fontSize: 18, fontWeight: "700", color: "#15222B" },
   muted: { color: "#516968", fontSize: 14 },
   description: { fontSize: 16, lineHeight: 24, color: "#304944" },
   input: {
@@ -363,29 +374,29 @@ const s = StyleSheet.create({
   card: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 14,
+    gap: 12,
     backgroundColor: "#fff",
-    padding: 12,
-    borderRadius: 20,
+    padding: 10,
+    borderRadius: 18,
     borderWidth: 1,
     borderColor: "#dfece9",
   },
   button: {
-    borderRadius: 17,
+    borderRadius: 14,
     minHeight: 44,
     justifyContent: "center",
     alignItems: "center",
-    paddingHorizontal: 13,
+    paddingHorizontal: 10,
     paddingVertical: 9,
-    backgroundColor: "#e0f2ee",
+    backgroundColor: "#E4F5EF",
   },
-  primary: { backgroundColor: "#0d5d67" },
-  label: { color: "#0c5757", fontSize: 15, fontWeight: "600" },
+  primary: { backgroundColor: "#0E5A66" },
+  label: { color: "#0E5A66", fontSize: 15, fontWeight: "600" },
   blank: {
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#dbefea",
+    backgroundColor: "#E4F5EF",
   },
-  thumb: { width: "33%", aspectRatio: 1, borderRadius: 14 },
+  thumb: { width: "38%", aspectRatio: 1, borderRadius: 14 },
   large: { width: "100%", aspectRatio: 1.2, borderRadius: 18 },
 });

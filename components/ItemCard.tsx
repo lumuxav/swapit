@@ -2,10 +2,30 @@
 import { T, useLanguage } from "@/components/Language";
 
 import Link from "next/link";
-import { Camera, Heart, MapPin, PackageOpen } from "lucide-react";
+import {
+  Camera,
+  Heart,
+  MapPin,
+  PackageOpen,
+  ArrowRightLeft,
+  Smartphone,
+  Laptop,
+  Headphones,
+  Shirt,
+  Armchair,
+  Bike,
+} from "lucide-react";
 import { formatUgx, formatPostedDate } from "@/lib/format";
 import type { Listing } from "@/lib/types";
 import { useMarket } from "./Market";
+const glyphs: Record<string, typeof PackageOpen> = {
+  Phones: Smartphone,
+  Computers: Laptop,
+  Electronics: Headphones,
+  Fashion: Shirt,
+  Home: Armchair,
+  Sports: Bike,
+};
 export function Sample({ index }: { index: number }) {
   return (
     <span
@@ -35,6 +55,7 @@ export function Photo({
   const { t } = useLanguage();
 
   const { demo, dashboard } = useMarket();
+  const CategoryIcon = glyphs[item.category] ?? PackageOpen;
   const index = Number(item.id.slice(-3)) - 101;
   if (item.photo?.startsWith("data:image/jpeg;base64,"))
     return <img className="photo" src={item.photo} alt={item.title} />;
@@ -57,7 +78,7 @@ export function Photo({
     );
   return (
     <div className="no-photo">
-      <PackageOpen size={38} />
+      <CategoryIcon aria-hidden size={38} />
       {editable && t(item.category)}
     </div>
   );
@@ -97,17 +118,15 @@ export function ItemCard({ item }: { item: Listing }) {
             </span>
           )}
           <div className="exchangeCard">
-            <div>
-              <small>
-                <T>Has</T>
-              </small>
-              <h3>{item.title}</h3>
-            </div>
-            <div>
-              <small>
-                <T>Wants</T>
-              </small>
-              <strong>{item.wants || t("Offers")}</strong>
+            <h3>{item.title}</h3>
+            <div className="want-line">
+              <ArrowRightLeft aria-hidden size={16} />
+              <strong>
+                <small>
+                  <T>Wants</T>
+                </small>{" "}
+                {item.wants || t("Offers")}
+              </strong>
             </div>
           </div>
           <span className="price">{t(formatUgx(item.est_value_ugx))}</span>

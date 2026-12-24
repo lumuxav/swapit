@@ -28,7 +28,7 @@ export async function generateMetadata({
             title,
             description,
             url,
-            images: [site + "/examples.webp"],
+            images: [site + "/swapit-share.png"],
           },
         };
       }

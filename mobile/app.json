@@ -4,8 +4,14 @@
     "slug": "swapit-uganda",
     "version": "0.1.0",
     "userInterfaceStyle": "light",
-    "platforms": ["android", "ios"],
-    "ios": { "bundleIdentifier": "app.swapit.uganda", "supportsTablet": true },
+    "platforms": [
+      "android",
+      "ios"
+    ],
+    "ios": {
+      "bundleIdentifier": "app.swapit.uganda",
+      "supportsTablet": true
+    },
     "android": {
       "package": "app.swapit.uganda",
       "blockedPermissions": [
@@ -13,7 +19,12 @@
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE",
         "android.permission.SYSTEM_ALERT_WINDOW"
-      ]
-    }
+      ],
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive.png",
+        "backgroundColor": "#0E5A66"
+      }
+    },
+    "icon": "./assets/icon.png"
   }
 }

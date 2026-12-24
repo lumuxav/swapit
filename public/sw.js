@@ -1,5 +1,5 @@
 // Never cache a member page, private image, message or API response.
-const cacheName = "swapit-offline-v1";
+const cacheName = "swapit-offline-v2";
 self.addEventListener("install", (event) =>
   event.waitUntil(
     (async () => {
@@ -10,7 +10,9 @@ self.addEventListener("install", (event) =>
   ),
 );
 self.addEventListener("activate", (event) =>
-  event.waitUntil(self.clients.claim()),
+  event.waitUntil(
+    Promise.all([caches.delete("swapit-offline-v1"), self.clients.claim()]),
+  ),
 );
 self.addEventListener("fetch", (event) => {
   if (
@@ -21,6 +23,14 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       fetch(event.request).catch(() => caches.match("/offline.html")),
     );
+  if (
+    event.request.method === "GET" &&
+    event.request.url === self.location.origin + "/swapit-192.png"
+  ) {
+    event.respondWith(
+      fetch(event.request).catch(() => caches.match("/swapit-192.png")),
+    );
+  }
 });
 self.addEventListener("push", (event) =>
   event.waitUntil(

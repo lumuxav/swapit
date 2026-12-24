@@ -5,7 +5,6 @@ import { useEffect, useState } from "react";
 import {
   Search,
   MapPin,
-  ArrowRightLeft,
   LayoutGrid,
   Smartphone,
   Laptop,
@@ -179,7 +178,7 @@ export function ItemFeed({ bookmarks = false }: { bookmarks?: boolean }) {
                 <Sample index={3} />
               </div>
               <span className="sticker">
-                <ArrowRightLeft size={32} strokeWidth={2.6} />
+                <img src="/swapit-192.png" alt="" width="64" height="64" />
               </span>
               <svg
                 viewBox="0 0 402 250"
@@ -189,11 +188,11 @@ export function ItemFeed({ bookmarks = false }: { bookmarks?: boolean }) {
               >
                 <path
                   d="M31 48L11 31M43 34L37 13M20 64L4 60M357 198L374 213M347 211L353 230M370 187L390 190"
-                  stroke="#e68b29"
+                  stroke="var(--accent)"
                 />
                 <path
                   d="M110 211Q153 255 220 216M197 211L222 215 213 237"
-                  stroke="#007961"
+                  stroke="var(--green)"
                 />
               </svg>
             </div>

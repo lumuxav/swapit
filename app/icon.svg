@@ -1,1 +1,6 @@
-<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><rect width="40" height="40" rx="12" fill="#006954"/><path d="M9 14H30l-6-6m7 18H10l6 6" stroke="white" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240" role="img" aria-label="SwapIt">
+  <title>SwapIt</title>
+  <rect width="240" height="240" rx="52" fill="#0E5A66"/>
+  <path fill="#F2A33A" d="M102 117C119 113 136 109 153 111C183 115 199 135 192 158C183 190 141 202 84 194V206Q84 212 79 208L50 182Q45 178 50 174L79 147Q84 143 84 149V161C122 166 148 162 154 151C158 144 151 140 139 139L101 117Z"/>
+  <path fill="#fff" d="M155 46V34Q155 28 160 32L189 58Q194 62 189 66L160 93Q155 97 155 91V79C119 76 93 79 87 95C84 104 91 111 102 117L139 139C108 138 79 137 61 122C38 103 46 73 74 57C95 45 124 42 155 46Z"/>
+</svg>
